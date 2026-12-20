@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fare Watch · Mumbai ⇄ New York business class</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>✈️</text></svg>">
+<script src="config.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f2f4f8; --surface: #ffffff; --surface-2: #f5f7fa; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,.09);
+  --s1: #257de0; --s2: #f47230; --s3: #00b894;
+  --good: #0aac23; --good-text: #006c10; --good-tint: rgba(10,172,35,.11);
+  --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d;
+  --accent: #257de0; --accent-text: #1b64be; --accent-tint: rgba(37,125,224,.09);
+  --hero-a: #0e3d7e; --hero-b: #1f6fd1;
+  --r0: #0e3d7e; --r1: #1757ac; --r2: #2370cd; --r3: #338ced; --r4: #6aabf1; --r5: #9dc8f7; --r6: #cce3fd;
+  --t0: #fff; --t1: #fff; --t2: #fff; --t3: #0b0b0b; --t4: #0b0b0b; --t5: #0b0b0b; --t6: #0b0b0b;
+  --shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --surface-2: #222222; --ink: #efefef; --ink-2: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,.10);
+  --s1: #338ced; --s2: #e76624; --s3: #00a888;
+  --good-text: #53c556; --good-tint: rgba(10,172,35,.20);
+  --accent: #338ced; --accent-text: #84b9f3; --accent-tint: rgba(51,140,237,.16);
+  --hero-a: #0a2147; --hero-b: #12407e;
+  --r0: #cce3fd; --r1: #9dc8f7; --r2: #6aabf1; --r3: #338ced; --r4: #2370cd; --r5: #1757ac; --r6: #0f4a96;
+  --t0: #0b0b0b; --t1: #0b0b0b; --t2: #0b0b0b; --t3: #0b0b0b; --t4: #fff; --t5: #fff; --t6: #fff;
+  --shadow: none;
+} }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --surface-2: #222222; --ink: #efefef; --ink-2: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,.10);
+  --s1: #338ced; --s2: #e76624; --s3: #00a888;
+  --good-text: #53c556; --good-tint: rgba(10,172,35,.20);
+  --accent: #338ced; --accent-text: #84b9f3; --accent-tint: rgba(51,140,237,.16);
+  --hero-a: #0a2147; --hero-b: #12407e;
+  --r0: #cce3fd; --r1: #9dc8f7; --r2: #6aabf1; --r3: #338ced; --r4: #2370cd; --r5: #1757ac; --r6: #0f4a96;
+  --t0: #0b0b0b; --t1: #0b0b0b; --t2: #0b0b0b; --t3: #0b0b0b; --t4: #fff; --t5: #fff; --t6: #fff;
+  --shadow: none;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--page); color: var(--ink); }
+body { font-size: 14.5px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent-text); }
+button, select, input { font: inherit; color: inherit; }
+h1, h2, h3 { margin: 0; font-weight: 650; letter-spacing: -.01em; }
+h2 { font-size: 18px; }
+.muted { color: var(--ink-2); }
+[hidden] { display: none !important; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+
+/* ---------- header band ---------- */
+.band { background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); color: #fff; padding: 20px 0 84px; }
+.topbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 12px; margin-right: auto; }
+.logo { width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,.15); display: grid; place-items: center; }
+.brand h1 { font-size: 19px; }
+.brand p { margin: 0; font-size: 13px; opacity: .85; }
+.hbtn { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); color: #fff; border-radius: 10px;
+  height: 36px; padding: 0 12px; cursor: pointer; }
+.hbtn:hover { background: rgba(255,255,255,.22); }
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #fff; color: #191919; }
+.pill .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--warning); }
+.pill.ok .dot { background: var(--good); box-shadow: 0 0 0 3px rgba(10,172,35,.25); }
+.pill.down .dot { background: var(--critical); }
+.route { margin-top: 26px; display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; }
+.route h2 { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.2); font-size: 12.5px; cursor: help; }
+
+main.wrap { margin-top: -60px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-bottom: 40px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); padding: 20px 22px; min-width: 0; }
+.head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.head h2 { display: flex; align-items: center; gap: 6px; }
+.head .right { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sub { margin: 0 0 14px; color: var(--ink-2); font-size: 13.5px; }
+.loading { opacity: .55; transition: opacity .2s; }
+
+/* info "i" tooltips */
+.info { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--ink-2); font-size: 11px; font-weight: 700; font-style: normal; cursor: help; padding: 0; line-height: 1; flex: none; }
+.info:hover, .info:focus-visible { color: var(--accent-text); border-color: var(--accent); outline: none; }
+#tip { position: fixed; z-index: 100; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+  border-radius: 10px; padding: 9px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.18); font-size: 13px; max-width: 300px; line-height: 1.45; }
+#tip .tt { font-weight: 650; margin-bottom: 4px; }
+#tip .tr { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+#tip .tr strong { font-variant-numeric: tabular-nums; }
+#tip .tr .muted { margin-left: auto; padding-left: 12px; }
+.kline { display: inline-block; width: 16px; height: 3px; border-radius: 2px; }
+.kbox { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+
+/* ---------- hero ---------- */
+.hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 960px) { .hero { grid-template-columns: minmax(0, 1fr); } }
+.eyebrow { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--accent-text); }
+.big { font-size: 54px; font-weight: 750; letter-spacing: -.035em; line-height: 1.05; margin: 10px 0 2px; }
+.each { color: var(--ink-2); font-size: 15px; }
+.trip { display: flex; align-items: center; gap: 14px; margin: 18px 0 6px; flex-wrap: wrap; }
+.leg { background: var(--surface-2); border-radius: 12px; padding: 10px 14px; min-width: 150px; }
+.leg .k { font-size: 12px; color: var(--ink-2); }
+.leg .v { font-weight: 650; font-size: 15.5px; }
+.arrow { color: var(--ink-2); font-size: 20px; }
+.nights { font-size: 13px; color: var(--ink-2); }
+.meta { color: var(--ink-2); margin-top: 6px; }
+.meta strong { color: var(--ink); }
+.actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 10px; padding: 9px 15px; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid transparent; font-size: 14px; }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; border-color: var(--border); color: var(--ink); }
+.btn.ghost:hover { background: var(--surface-2); }
+.btn.sm { padding: 6px 11px; font-size: 13px; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; box-shadow: var(--shadow); min-width: 0; display: flex; flex-direction: column; }
+.stat .label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.stat .value { font-size: 26px; font-weight: 700; letter-spacing: -.02em; margin: 6px 0 2px; }
+.stat .note { font-size: 12.5px; color: var(--ink-2); }
+.stat button.note { all: unset; font-size: 12.5px; color: var(--accent-text); cursor: pointer; font-weight: 600; }
+.badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.badge.exc, .badge.below { background: var(--good-tint); color: var(--good-text); }
+.badge.good { background: var(--accent-tint); color: var(--accent-text); }
+.badge.drop, .badge.usual { background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--border); }
+
+/* ---------- bot strip ---------- */
+.bot { padding: 12px 18px; }
+.bot > summary { list-style: none; display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; cursor: pointer; }
+.bot > summary::-webkit-details-marker { display: none; }
+.bot .state { display: flex; align-items: center; gap: 8px; font-weight: 650; }
+.bot .state .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--warning); }
+.bot.ok .state .dot { background: var(--good); }
+.bot.down .state .dot { background: var(--critical); }
+.bot .facts { color: var(--ink-2); font-size: 13.5px; display: flex; gap: 6px 16px; flex-wrap: wrap; }
+.bot .more { margin-left: auto; color: var(--accent-text); font-weight: 600; font-size: 13px; }
+.bot[open] .more::after { content: " ▴"; } .bot:not([open]) .more::after { content: " ▾"; }
+.bot-body { margin-top: 16px; display: grid; gap: 14px; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (max-width: 800px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+.kpi { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+.kpi .label { font-size: 12px; color: var(--ink-2); display: flex; gap: 6px; align-items: center; }
+.kpi .value { font-size: 17px; font-weight: 650; }
+
+/* ---------- filters ---------- */
+.filters { position: sticky; top: 8px; z-index: 20; display: flex; gap: 12px 18px; flex-wrap: wrap; align-items: center; padding: 12px 18px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(10px); }
+.fg { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.fg > span { font-size: 12px; color: var(--ink-2); font-weight: 650; }
+.seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 3px; }
+.seg button { border: 0; background: transparent; padding: 5px 11px; border-radius: 7px; cursor: pointer; font-size: 13px; color: var(--ink-2); }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 650; box-shadow: 0 1px 3px rgba(0,0,0,.14); }
+.linkish { background: none; border: 0; color: var(--accent-text); cursor: pointer; font-weight: 600; padding: 0; }
+.count { margin-left: auto; color: var(--ink-2); font-size: 13px; }
+input[type=search], input[type=text], input[type=url] { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 7px 11px; height: 36px; }
+
+/* ---------- calendar ---------- */
+.cal { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 1150px) { .cal { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .cal { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
+@media (max-width: 520px) { .cal { grid-template-columns: minmax(0, 1fr); } .cell .p { font-size: 12.5px; } .cell .d { font-size: 10.5px; } }
+.cal h3 { font-size: 14px; margin-bottom: 6px; }
+.cg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.wd { font-size: 10.5px; color: var(--ink-2); text-align: center; }
+.cell { aspect-ratio: 1 / 1.05; border: 0; border-radius: 7px; padding: 3px 2px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; cursor: pointer; position: relative; min-width: 0; }
+.cell .d { font-size: 9.5px; opacity: .8; align-self: flex-start; padding-left: 3px; line-height: 1.1; }
+.cell .p { font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.02em; padding-bottom: 1px; }
+.cell .star { position: absolute; top: 2px; right: 3px; font-size: 8px; line-height: 1; }
+.cell:hover, .cell:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; z-index: 1; }
+.cell.none { background: var(--surface-2); color: var(--ink-2); cursor: default; }
+.cell.none:hover { outline: none; }
+.cell.blank { visibility: hidden; }
+.legend { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); margin-top: 14px; }
+.legend .item { display: inline-flex; align-items: center; gap: 6px; }
+.ramp { display: inline-flex; gap: 2px; }
+.ramp i { width: 22px; height: 10px; border-radius: 3px; display: inline-block; }
+
+/* ---------- top trips ---------- */
+.trips { display: grid; gap: 8px; }
+.tripRow { display: grid; grid-template-columns: 34px minmax(150px, 1.3fr) minmax(130px, 1fr) minmax(110px, .8fr) auto auto; gap: 14px; align-items: center;
+  padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.tripRow:hover { background: var(--surface-2); }
+.rank { width: 30px; height: 30px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; font-weight: 700; font-size: 13px; color: var(--ink-2); }
+.tripRow:first-child .rank { background: var(--accent); color: #fff; }
+.tripRow .dates { font-weight: 650; }
+.tripRow .small { font-size: 12.5px; color: var(--ink-2); }
+.tripRow .price { text-align: right; }
+.bar { height: 10px; background: var(--surface-2); border-radius: 0 5px 5px 0; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--s1); border-radius: 0 4px 4px 0; }
+.tripRow .price strong { font-size: 17px; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .tripRow { grid-template-columns: 30px 1fr auto; }
+  .tripRow .air, .tripRow .tag, .tripRow > a { display: none; }
+}
+
+/* ---------- charts ---------- */
+.chart { width: 100%; min-height: 60px; }
+.chart svg { display: block; overflow: visible; }
+.chart .grid { stroke: var(--grid); stroke-width: 1; }
+.chart .axis { stroke: var(--axis); stroke-width: 1; }
+.chart .tick { fill: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .dot { stroke: var(--surface); stroke-width: 2; }
+.chart .end-label { fill: var(--ink-2); font-size: 11.5px; }
+.chart .end-value { fill: var(--ink); font-size: 12px; font-weight: 650; }
+.chart .cross { stroke: var(--ink-2); stroke-width: 1; }
+.chart .hit { cursor: crosshair; outline: none; }
+.empty { color: var(--ink-2); padding: 26px 10px; text-align: center; margin: 0; }
+.keys { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); margin-bottom: 6px; }
+.keys span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ---------- deals ---------- */
+.deals { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.deal { border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: grid; gap: 6px; }
+.deal .top { display: flex; align-items: center; gap: 8px; }
+.deal .when { margin-left: auto; font-size: 12px; color: var(--ink-2); }
+.deal .price { font-size: 26px; font-weight: 750; letter-spacing: -.02em; }
+.deal .small { font-size: 13px; color: var(--ink-2); }
+.deal .save { font-weight: 650; color: var(--good-text); }
+.deal .foot { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+
+/* ---------- tables ---------- */
+details.all > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; }
+details.all > summary::-webkit-details-marker { display: none; }
+details.all > summary h2::after { content: " ▾"; color: var(--ink-2); font-size: 14px; }
+details.all[open] > summary h2::after { content: " ▴"; }
+.tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 14px 0 10px; }
+.tw { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { background: var(--surface-2); font-size: 12px; color: var(--ink-2); font-weight: 650; }
+th button { all: unset; cursor: pointer; }
+th button:focus-visible { outline: 2px solid var(--accent); border-radius: 4px; }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr:hover { background: var(--surface-2); }
+tbody tr:last-child td { border-bottom: 0; }
+.down { color: var(--good-text); font-weight: 600; }
+.pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 10px; font-size: 13px; }
+.pager button { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+.pager button:disabled { opacity: .4; cursor: default; }
+
+/* ---------- drawer ---------- */
+.scrim { position: fixed; inset: 0; background: rgba(0,0,0,.38); z-index: 60; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(900px, 100vw); background: var(--page); z-index: 70; overflow-y: auto;
+  box-shadow: -12px 0 40px rgba(0,0,0,.22); display: grid; align-content: start; gap: 16px; padding: 20px 22px 40px; }
+.dhead { display: flex; align-items: flex-start; gap: 12px; }
+.dhead h2 { font-size: 22px; }
+.close { margin-left: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; width: 38px; height: 38px; cursor: pointer; font-size: 18px; }
+.returns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (max-width: 640px) { .returns { grid-template-columns: 1fr; } }
+.ret { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.ret .k { font-size: 12.5px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+.ret .v { font-size: 20px; font-weight: 700; }
+.drawer th, .drawer td { padding: 9px 8px; }
+.spark path { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+.spark circle { fill: var(--accent); }
+
+/* ---------- misc ---------- */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+.step { background: var(--surface-2); border-radius: 12px; padding: 14px 16px; }
+.step p { margin: 6px 0 0; color: var(--ink-2); font-size: 13.5px; }
+.banner { border-radius: 12px; padding: 14px 18px; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--critical); }
+.setup { max-width: 620px; margin: 0 auto; display: grid; gap: 12px; }
+.setup label { display: grid; gap: 4px; font-weight: 600; font-size: 13px; }
+.setup input { width: 100%; }
+footer { color: var(--ink-2); font-size: 12.5px; text-align: center; padding: 6px 0 30px; }
+
+/* ---------- phones (kept last so it wins) ---------- */
+@media (max-width: 680px) {
+  .wrap { padding: 0 12px; }
+  .card { padding: 16px; }
+  .filters { position: static; }
+  .big { font-size: 42px; }
+  .stats { gap: 10px; }
+  .stat .value { font-size: 21px; }
+  .count { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="band">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+        </div>
+        <div>
+          <h1 id="title">Fare Watch</h1>
+          <p>Finds the cheapest business-class trip to New York, checked every 30 minutes</p>
+        </div>
+      </div>
+      <span id="pill" class="pill"><span class="dot"></span><span>Connecting…</span></span>
+      <button class="hbtn" id="refreshBtn" type="button">↻ Refresh</button>
+      <button class="hbtn" id="themeBtn" type="button" aria-label="Switch light or dark">◐</button>
+    </div>
+    <div class="route">
+      <h2>Mumbai ⇄ New York</h2>
+      <div class="chips" id="chips"></div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="app">
+  <section class="card"><p class="empty">Loading fares from the database…</p></section>
+</main>
+<footer class="wrap" id="footer"></footer>
+<div id="tip" role="tooltip" hidden></div>
+
+<script>
+"use strict";
+/* ==================================================================
+   Fare Watch dashboard: reads everything live from Supabase
+   (rpc/dashboard_data and rpc/fare_trend). No data is stored here.
+   ================================================================== */
+const CFG = Object.assign({ supabaseUrl: "", publishableKey: "", ownerName: "", travellers: 2, tripDays: "18–20" },
+  window.FARE_WATCH_CONFIG || {});
+const PAX = Number(CFG.travellers) || 2;
+const LS = { url: "fw_url", key: "fw_key", theme: "fw_theme" };
+const WINDOW = { start: "2027-03-01", end: "2027-07-31" };
+const REFRESH_MS = 5 * 60 * 1000, RUN_EVERY_MIN = 30, STALE_HOURS = 3;
+const MIN_MEDIAN_DAYS = 3;  // same rule as the bot: a "usual price" needs 3 days of history
+const AIRPORT = { JFK: { name: "JFK", long: "New York JFK", color: "var(--s1)" }, EWR: { name: "Newark", long: "Newark (EWR)", color: "var(--s2)" } };
+const GAP_COLORS = ["var(--s1)", "var(--s2)", "var(--s3)"];
+const LEVEL = {
+  "EXCEPTIONAL DEAL": { cls: "exc", icon: "★", label: "Exceptional deal", help: "30% or more below the usual price, or under your target price" },
+  "GOOD DEAL": { cls: "good", icon: "●", label: "Good deal", help: "15% or more below the usual price" },
+  "PRICE DROP": { cls: "drop", icon: "▼", label: "Price drop", help: "Fell sharply since the previous check" },
+};
+
+/* ---------- DOM helpers: text always goes in through textContent ---------- */
+const $ = (sel, root = document) => root.querySelector(sel);
+function el(tag, props = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k === "text") n.textContent = v;
+    else if (k === "style") n.style.cssText = v;
+    else if (k === "tip") attachTip(n, typeof v === "function" ? v : () => [el("div", { text: v })]);
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false) n.append(c instanceof Node ? c : String(c));
+  return n;
+}
+const NS = "http://www.w3.org/2000/svg";
+function sv(tag, attrs = {}, ...kids) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) if (v != null) n.setAttribute(k, v);
+  for (const c of kids.flat()) if (c != null) n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return n;
+}
+
+/* ---------- formatting ---------- */
+const inrFmt = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+const inr = n => n == null ? "—" : inrFmt.format(Math.round(n));
+const each = n => n == null ? "—" : inr(n / PAX);
+const lakh = n => n == null ? "—" : "₹" + (n / 1e5).toFixed(2) + "L";
+const lakhAxis = n => "₹" + (n / 1e5).toFixed(1) + "L";
+const pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "";
+const dOf = iso => { const [y, m, d] = String(iso).slice(0, 10).split("-").map(Number); return new Date(y, m - 1, d); };
+const isoOf = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+const daysBetween = (a, b) => Math.round((dOf(b) - dOf(a)) / 864e5);
+const fmtDay = iso => dOf(iso).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+const fmtDayYear = iso => dOf(iso).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+const fmtDayLong = iso => dOf(iso).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const fmtShort = iso => dOf(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+const fmtDur = m => m == null ? "—" : `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`;
+const fmtStops = s => s == null ? "—" : s === 0 ? "Non-stop" : "1 stop";
+const fmtTime = ts => new Date(ts).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const fmtClock = ts => new Date(ts).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function ago(ts) {
+  const s = (Date.now() - new Date(ts).getTime()) / 1000;
+  if (s < 90) return "just now";
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 172800) return `${Math.round(s / 3600)} h ago`;
+  return `${Math.round(s / 86400)} days ago`;
+}
+const safeLink = u => /^https:\/\/www\.google\.[a-z.]+\//.test(u || "") ? u : "https://www.google.com/travel/flights";
+const median = arr => { if (!arr.length) return null; const a = [...arr].sort((x, y) => x - y), m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+const keyOf = f => `${f.date}|${f.ret}|${f.dest}|${f.airline}`;
+const minBy = rows => rows.length ? rows.reduce((a, b) => b.price < a.price ? b : a) : null;
+
+/* ---------- tooltips ---------- */
+const tip = $("#tip");
+function showTip(nodes, x, y) {
+  tip.replaceChildren(...nodes.filter(Boolean));
+  tip.hidden = false;
+  const r = tip.getBoundingClientRect();
+  let left = x + 14, top = y + 16;
+  if (left + r.width > innerWidth - 8) left = x - r.width - 14;
+  if (top + r.height > innerHeight - 8) top = y - r.height - 14;
+  tip.style.left = Math.max(8, left) + "px";
+  tip.style.top = Math.max(8, top) + "px";
+}
+const hideTip = () => { tip.hidden = true; };
+const tt = t => el("div", { class: "tt", text: t });
+const tr = (value, label, color, kind = "line") => el("div", { class: "tr" },
+  color ? el("span", { class: kind === "line" ? "kline" : "kbox", style: `background:${color}` }) : null,
+  el("strong", { text: value }), label ? el("span", { class: "muted", text: label }) : null);
+function attachTip(node, build) {
+  const show = e => {
+    const r = node.getBoundingClientRect();
+    const mouse = e && e.type === "pointermove";
+    showTip(build(), mouse ? e.clientX : r.left + r.width / 2, mouse ? e.clientY : r.bottom);
+  };
+  node.addEventListener("pointermove", show);
+  node.addEventListener("focus", show);
+  node.addEventListener("pointerleave", hideTip);
+  node.addEventListener("blur", hideTip);
+}
+/* the little ⓘ next to titles and numbers */
+const info = text => el("button", { class: "info", type: "button", "aria-label": text, tip: text, text: "i",
+  onclick: e => { e.preventDefault(); e.stopPropagation(); } });
+
+/* ---------- data ---------- */
+function conn() {
+  return {
+    url: (CFG.supabaseUrl || localStorage.getItem(LS.url) || "").trim().replace(/\/+$/, ""),
+    key: (CFG.publishableKey || localStorage.getItem(LS.key) || "").trim(),
+  };
+}
+async function rpc(fn, body = {}) {
+  const { url, key } = conn();
+  const headers = { apikey: key, "Content-Type": "application/json" };
+  if (key.startsWith("eyJ")) headers.Authorization = "Bearer " + key; // legacy anon key
+  const r = await fetch(`${url}/rest/v1/rpc/${fn}`, { method: "POST", headers, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(`${fn} returned HTTP ${r.status}: ${(await r.text()).slice(0, 240)}`);
+  return r.json();
+}
+
+const state = {
+  data: null, all: [], byKey: new Map(), gaps: [],
+  f: { dest: "ALL", month: "ALL", gap: "ALL", stops: "ANY" },
+  sort: { key: "price", dir: 1 }, page: 0, q: "", dealsShown: 6, showAll: false, allAirlines: false,
+};
+
+function prepare(data) {
+  const rows = (data.fares || []).map(f => ({ ...f, gap: daysBetween(f.date, f.ret),
+    median: f.samples >= MIN_MEDIAN_DAYS ? f.median : null }));
+  const newest = Math.max(0, ...rows.map(f => new Date(f.last_seen).getTime()));
+  state.all = rows.filter(f => newest - new Date(f.last_seen).getTime() <= STALE_HOURS * 3600e3);
+  state.staleCount = rows.length - state.all.length;
+  state.byKey = new Map(state.all.map(f => [keyOf(f), f]));
+  state.gaps = [...new Set(state.all.map(f => f.gap))].sort((a, b) => a - b);
+  state.data = data;
+}
+function filtered(rows, monthOf = r => r.date) {
+  const { dest, month, gap, stops } = state.f;
+  return rows.filter(r =>
+    (dest === "ALL" || r.dest === dest) &&
+    (month === "ALL" || String(monthOf(r)).slice(0, 7) === month) &&
+    (gap === "ALL" || r.gap == null || r.gap === +gap) &&
+    (stops === "ANY" || r.stops == null || r.stops === 0));
+}
+function byDate(fares) {
+  const m = new Map();
+  for (const f of fares) {
+    const cur = m.get(f.date);
+    if (!cur) m.set(f.date, { date: f.date, best: f, rows: [f], deal: f.deal === true });
+    else { cur.rows.push(f); if (f.price < cur.best.price) cur.best = f; if (f.deal === true) cur.deal = true; }
+  }
+  return m;
+}
+function vsUsual(f) {
+  if (!f.median) return { cls: "usual", text: "Building history", help: "The bot needs a few days of prices before it can say what's normal for this trip." };
+  const d = (f.price - f.median) / f.median;
+  if (d <= -0.05) return { cls: "below", text: `${Math.round(-d * 100)}% below usual`, help: `The usual price for this trip is ${inr(f.median)} (median of ${f.samples} days).` };
+  if (d >= 0.05) return { cls: "usual", text: `${Math.round(d * 100)}% above usual`, help: `The usual price for this trip is ${inr(f.median)}.` };
+  return { cls: "usual", text: "Usual price", help: `Close to the usual ${inr(f.median)} for this trip.` };
+}
+
+/* ---------- load ---------- */
+async function load() {
+  const app = $("#app");
+  renderChips();
+  const { url, key } = conn();
+  if (!url || !key) return renderSetup();
+  app.classList.add("loading");
+  try {
+    prepare(await rpc("dashboard_data"));
+    renderAll();
+  } catch (e) {
+    const banner = el("section", { class: "banner" },
+      el("strong", { text: "Couldn't load data from the database. " }), el("span", { text: e.message }), el("br"),
+      el("span", { class: "muted", text: "Check docs/config.js (Project URL and publishable key) and that schema.sql was run in Supabase. " }),
+      el("button", { class: "linkish", type: "button", onclick: load, text: "Try again" }));
+    if (!state.data) app.replaceChildren(banner); else app.prepend(banner);
+    setPill("down", "Database unreachable");
+  }
+  app.classList.remove("loading");
+}
+function renderChips() {
+  if (CFG.ownerName) $("#title").textContent = `${CFG.ownerName}'s Fare Watch`;
+  const chip = (text, help) => el("span", { class: "chip", tabindex: 0, text, tip: help });
+  $("#chips").replaceChildren(
+    chip("Business class", "Only itineraries where every flight is in business class."),
+    chip("Round trip", "Mumbai to New York and back. Every price covers both directions."),
+    chip(`${PAX} adults`, `Every price is the total for ${PAX} people. The per-person price is shown alongside.`),
+    chip(`${CFG.tripDays} day trips`, `You come back ${CFG.tripDays} days after you leave. Each departure date is checked with every trip length.`),
+    chip("Non-stop or 1 stop", "Trips with 2 or more stops are ignored, in both directions."),
+    chip("Leaving 1 Mar – 31 Jul 2027", "Every departure date in this window is checked."));
+}
+function renderAll() {
+  $("#app").replaceChildren(sectionHero(), sectionBot(), sectionFilters(),
+    el("div", { id: "scoped", style: "display:grid;gap:20px" }), sectionHow());
+  renderScoped();
+  renderFooter();
+}
+function renderScoped() {
+  const fares = filtered(state.all);
+  $("#scoped").replaceChildren(
+    sectionCalendar(fares), sectionAirlines(fares), sectionTrend(),
+    sectionDeals(), sectionAll(fares));
+  $("#count").textContent = `${fares.length.toLocaleString("en-IN")} of ${state.all.length.toLocaleString("en-IN")} fares`;
+  drawCharts();
+}
+
+/* ---------- hero: best trip + 4 stats (all fares, before filters) ---------- */
+function stat(label, help, value, note, onclick) {
+  return el("div", { class: "stat" },
+    el("div", { class: "label" }, label, info(help)),
+    el("div", { class: "value", text: value }),
+    onclick ? el("button", { class: "note", type: "button", text: note, onclick }) : el("div", { class: "note", text: note }));
+}
+function sectionHero() {
+  const fares = state.all;
+  if (!fares.length) return el("section", { class: "card" }, el("p", { class: "empty", text: "No fares yet. They appear after the bot's first check." }));
+  const best = minBy(fares), v = vsUsual(best);
+  const perDate = [...byDate(fares).values()].map(d => d.best.price);
+  const jfk = minBy(fares.filter(f => f.dest === "JFK")), ewr = minBy(fares.filter(f => f.dest === "EWR"));
+  const deals = fares.filter(f => f.deal === true).length;
+  const typical = median(perDate);
+  const bestCard = el("section", { class: "card" },
+    el("div", { class: "eyebrow" }, "Best trip right now",
+      info(`The cheapest round trip among all ${fares.length.toLocaleString("en-IN")} fares the bot is tracking. Fares change often, so confirm on Google Flights before paying.`)),
+    el("div", { class: "big", text: inr(best.price) }),
+    el("div", { class: "each", text: `for ${PAX} people · ${each(best.price)} each, round trip` }),
+    el("div", { class: "trip" },
+      el("div", { class: "leg" }, el("div", { class: "k", text: "Leave Mumbai" }), el("div", { class: "v", text: fmtDayYear(best.date) })),
+      el("span", { class: "arrow", "aria-hidden": "true", text: "→" }),
+      el("div", { class: "leg" }, el("div", { class: "k", text: "Fly back" }), el("div", { class: "v", text: fmtDayYear(best.ret) })),
+      el("span", { class: "nights", text: `${best.gap} days in New York` })),
+    el("div", { class: "meta" }, el("strong", { text: best.airline }), ` · ${fmtStops(best.stops)} · into ${AIRPORT[best.dest].long} · outbound ${best.flights} (${fmtDur(best.mins)}) `,
+      el("span", { class: `badge ${v.cls}`, tip: v.help, tabindex: 0, text: v.text })),
+    el("div", { class: "actions" },
+      el("a", { class: "btn primary", href: safeLink(best.link), target: "_blank", rel: "noopener", text: "See it on Google Flights ↗",
+        tip: `Opens Google Flights with these dates, ${PAX} adults and business class already set. Choose ${best.airline} there.` }),
+      el("button", { class: "btn ghost", type: "button", text: "Compare this date", onclick: () => openDate(best.date) })));
+  return el("div", { class: "hero" }, bestCard,
+    el("div", { class: "stats" },
+      stat("Cheapest to JFK", "Lowest round trip landing at New York JFK, on any date.", jfk ? inr(jfk.price) : "—",
+        jfk ? `${jfk.airline} · ${fmtDay(jfk.date)}` : "None found", jfk && (() => openDate(jfk.date))),
+      stat("Cheapest to Newark", "Lowest round trip landing at Newark (EWR), on any date.", ewr ? inr(ewr.price) : "—",
+        ewr ? `${ewr.airline} · ${fmtDay(ewr.date)}` : "None found", ewr && (() => openDate(ewr.date))),
+      stat("Typical price", "Half of all departure dates are cheaper than this and half cost more (the median of each date's lowest fare).",
+        inr(typical), `${each(typical)} each`),
+      stat("Deals right now", "Trips well below their usual price, under your target price, or that just dropped sharply. The Deals section lists them.",
+        String(deals), deals ? "See Deals below" : "Nothing unusual yet")));
+}
+
+/* ---------- bot strip ---------- */
+function setPill(kind, text) {
+  $("#pill").className = "pill " + kind;
+  $("#pill").replaceChildren(el("span", { class: "dot" }), el("span", { text }));
+}
+function sectionBot() {
+  const runs = state.data.runs || [];
+  const last = runs[0], now = Date.now();
+  let kind = "down", label = "No checks yet";
+  if (last) {
+    const mins = (now - new Date(last.ran_at)) / 60000;
+    if (mins <= RUN_EVERY_MIN * 1.5 + 10) { kind = "ok"; label = "Bot running"; }
+    else if (mins <= 180) { kind = "late"; label = "Bot is late"; }
+    else { kind = "down"; label = "Bot stopped"; }
+  }
+  setPill(kind, last ? `${label} · ${ago(last.ran_at)}` : label);
+  const day = runs.filter(r => now - new Date(r.ran_at) <= 864e5);
+  const ok = day.filter(r => r.fares_found > 0 && r.searches_failed <= r.searches / 2);
+  const stats = state.data.stats || {};
+  const kpi = (labelT, help, value) => el("div", { class: "kpi" }, el("div", { class: "label" }, labelT, info(help)), el("div", { class: "value", text: value }));
+  return el("details", { class: `card bot ${kind}` },
+    el("summary", {},
+      el("span", { class: "state" }, el("span", { class: "dot" }), label),
+      el("span", { class: "facts" },
+        el("span", { text: last ? `Last check ${ago(last.ran_at)}` : "Waiting for the first check" }),
+        last ? el("span", { text: `${last.searches - last.searches_failed} of ${last.searches} searches OK` }) : null,
+        last ? el("span", { text: `${(last.fares_found || 0).toLocaleString("en-IN")} fares found` }) : null,
+        el("span", { text: `${day.length} checks in 24 h` })),
+      el("span", { class: "more", text: "Activity" })),
+    el("div", { class: "bot-body" },
+      el("div", { class: "kpis" },
+        kpi("Checks in 24 h", `The bot should run about ${24 * 60 / RUN_EVERY_MIN} times a day. GitHub sometimes starts one a few minutes late or skips one.`, `${day.length} / ${24 * 60 / RUN_EVERY_MIN}`),
+        kpi("Fully successful", "Checks where most searches worked and the fares were saved.", day.length ? pct(ok.length, day.length) : "—"),
+        kpi("Tracking since", "The first day the bot saved prices. Usual prices get more reliable as history builds up.", stats.tracking_since ? fmtDayYear(stats.tracking_since) : "—"),
+        kpi("Prices stored", "One price per trip per day is kept, for history and the usual-price median.", (stats.history_rows || 0).toLocaleString("en-IN"))),
+      el("div", { class: "keys" },
+        el("span", {}, el("span", { class: "kbox", style: "background:var(--s1)" }), "Searches that worked"),
+        el("span", {}, el("span", { class: "kbox", style: "background:var(--serious)" }), "⚠ Searches that failed"),
+        el("span", { text: "Each bar is one check in the last 24 hours. A gap means a check was skipped." })),
+      el("div", { class: "chart", id: "runsChart" }),
+      el("details", {}, el("summary", { class: "linkish", style: "cursor:pointer", text: "Run log (latest 30 checks)" }), runsTable(runs.slice(0, 30)))));
+}
+function runsTable(runs) {
+  if (!runs.length) return el("p", { class: "empty", text: "No checks recorded yet." });
+  return el("div", { class: "tw", style: "margin-top:10px" }, el("table", {},
+    el("thead", {}, el("tr", {}, ["Time", "Searches", "Failed", "Fares", "New deals", "Seconds"].map((h, i) => el("th", { class: i ? "r" : "", text: h })))),
+    el("tbody", {}, runs.map(r => el("tr", {},
+      el("td", { text: fmtTime(r.ran_at) }), el("td", { class: "r", text: r.searches }),
+      el("td", { class: "r", text: r.searches_failed ? `⚠ ${r.searches_failed}` : "0" }),
+      el("td", { class: "r", text: (r.fares_found ?? 0).toLocaleString("en-IN") }),
+      el("td", { class: "r", text: r.new_deals ?? 0 }), el("td", { class: "r", text: r.seconds ?? "—" }))))));
+}
+
+/* ---------- filters ---------- */
+function seg(name, options) {
+  return el("div", { class: "seg", role: "group" }, options.map(([value, label, help]) =>
+    el("button", { type: "button", "aria-pressed": String(String(state.f[name]) === String(value)), text: label, tip: help,
+      onclick: () => { state.f[name] = String(value); state.page = 0; refreshFilters(); } })));
+}
+function sectionFilters() {
+  const months = [...new Set(state.all.map(f => f.date.slice(0, 7)))].sort();
+  return el("section", { class: "card filters", id: "filters" },
+    el("div", { class: "fg" }, el("span", { text: "Fly to" }), seg("dest", [["ALL", "Both"], ["JFK", "JFK"], ["EWR", "Newark"]])),
+    el("div", { class: "fg" }, el("span", { text: "Leave in" }), seg("month", [["ALL", "Any month"], ...months.map(m => [m, MONTHS[+m.slice(5) - 1]])])),
+    el("div", { class: "fg" }, el("span", { text: "Trip" }), seg("gap", [["ALL", "Any"], ...state.gaps.map(g => [g, `${g} days`, `Come back ${g} days after leaving`])])),
+    el("div", { class: "fg" }, el("span", { text: "Stops" }), seg("stops", [["ANY", "Up to 1", "Non-stop or one stop"], ["0", "Non-stop", "Only trips with no stop on the way out"]])),
+    el("button", { class: "linkish", type: "button", text: "Reset",
+      onclick: () => { state.f = { dest: "ALL", month: "ALL", gap: "ALL", stops: "ANY" }; state.page = 0; refreshFilters(); } }),
+    el("span", { class: "count", id: "count" }));
+}
+function refreshFilters() { $("#filters").replaceWith(sectionFilters()); renderScoped(); }
+
+/* ---------- calendar ---------- */
+function sectionCalendar(fares) {
+  const per = byDate(fares);
+  const prices = [...per.values()].map(d => d.best.price).sort((a, b) => a - b);
+  // Colours run from the cheapest date to the 90th percentile, so one very expensive date
+  // can't push every other date into the same shade.
+  const lo = prices[0], hi = prices[Math.floor((prices.length - 1) * 0.9)] ?? lo;
+  const bin = p => hi <= lo ? 0 : Math.max(0, Math.min(6, Math.floor((p - lo) / (hi - lo) * 7)));
+  const today = isoOf(new Date());
+  const months = [];
+  for (let d = dOf(WINDOW.start); d <= dOf(WINDOW.end); d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) months.push(new Date(d));
+  const cal = el("div", { class: "cal" }, months.map(first => {
+    const cells = ["M", "T", "W", "T", "F", "S", "S"].map(w => el("div", { class: "wd", text: w }));
+    for (let i = 0; i < (first.getDay() + 6) % 7; i++) cells.push(el("div", { class: "cell blank" }));
+    const lastDay = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    for (let day = 1; day <= lastDay; day++) {
+      const iso = isoOf(new Date(first.getFullYear(), first.getMonth(), day));
+      const it = per.get(iso);
+      if (!it) {
+        cells.push(el("div", { class: "cell none", title: iso < today ? "Already past" : "No fares match the filters" },
+          el("span", { class: "d", text: day }), el("span", { class: "p", text: "–" })));
+        continue;
+      }
+      const b = bin(it.best.price);
+      const byGap = new Map();
+      for (const r of it.rows) if (!byGap.has(r.gap) || r.price < byGap.get(r.gap).price) byGap.set(r.gap, r);
+      cells.push(el("button", { type: "button", class: "cell", style: `background:var(--r${b});color:var(--t${b})`,
+        "aria-label": `Leave ${fmtDayLong(iso)}: from ${inr(it.best.price)} for ${PAX}`, onclick: () => openDate(iso),
+        tip: () => [tt(`Leave ${fmtDayYear(iso)}`),
+          tr(inr(it.best.price), `for ${PAX} · ${each(it.best.price)} each`),
+          el("div", { class: "muted", text: `${it.best.airline} · back ${fmtShort(it.best.ret)}` }),
+          ...[...byGap.entries()].sort((a, c) => a[0] - c[0]).map(([g, r]) => tr(inr(r.price), `${g}-day trip`)),
+          it.deal ? el("div", { style: "margin-top:4px", text: "★ A deal departs this day" }) : null,
+          el("div", { class: "muted", style: "margin-top:4px", text: "Click to compare every airline" })] },
+        el("span", { class: "d", text: day }),
+        el("span", { class: "p", text: (it.best.price / 1e5).toFixed(2) }),
+        it.deal ? el("span", { class: "star", "aria-hidden": "true", text: "★" }) : null));
+    }
+    return el("div", {}, el("h3", { text: first.toLocaleDateString("en-GB", { month: "long", year: "numeric" }) }), el("div", { class: "cg" }, cells));
+  }));
+  return el("section", { class: "card" },
+    el("div", { class: "head" }, el("h2", {}, "Pick a departure date",
+      info(`Each square is a day you could leave Mumbai. The number is the cheapest round trip for ${PAX} that day, in lakh (6.37 = ₹6,37,000). Darker means cheaper.`))),
+    el("p", { class: "sub", text: "Cheapest round trip for each day you could leave. Hover for details, click to compare airlines." }),
+    cal,
+    el("div", { class: "legend" },
+      el("span", { text: prices.length ? `Cheaper ${lakh(lo)}` : "Cheaper" }),
+      el("span", { class: "ramp", "aria-hidden": "true" }, [0, 1, 2, 3, 4, 5, 6].map(i => el("i", { style: `background:var(--r${i})` }))),
+      el("span", { text: prices.length ? `${lakh(hi)}${prices.at(-1) > hi ? "+" : ""} Pricier` : "Pricier" }),
+      el("span", { class: "item", text: "★ deal that day" }),
+      el("span", { class: "item", text: `Total for ${PAX}, in lakh` })));
+}
+
+/* ---------- best trip on each airline ---------- */
+function sectionAirlines(fares) {
+  const rows = airlineRows(fares);
+  const max = Math.max(1, ...rows.map(r => r.best.price));
+  return el("section", { class: "card" },
+    el("div", { class: "head" }, el("h2", {}, "Best trip on each airline",
+      info("For every airline, its cheapest round trip within your filters, cheapest first. The bar compares prices at a glance; hover it for more."))),
+    el("p", { class: "sub", text: `${rows.length} airlines · round trip for ${PAX}, cheapest first.` }),
+    rows.length ? el("div", { class: "trips" }, rows.slice(0, state.allAirlines ? rows.length : 8).map((r, i) => {
+      const f = r.best, v = vsUsual(f);
+      return el("div", { class: "tripRow" },
+        el("span", { class: "rank", text: i + 1 }),
+        el("div", {}, el("div", { class: "dates", text: f.airline }),
+          el("div", { class: "small", text: `${fmtStops(f.stops)} · ${f.flights}` })),
+        el("div", { class: "air" }, el("div", { style: "font-weight:600", text: `${fmtDay(f.date)} → ${fmtDay(f.ret)}` }),
+          el("div", { class: "small", text: `${f.gap} days · into ${AIRPORT[f.dest].long}` })),
+        el("div", { class: "tag", tabindex: 0, "aria-label": `${f.airline}: ${inr(f.price)}`,
+          tip: () => [tt(f.airline), tr(inr(f.price), `cheapest for ${PAX}`, "var(--s1)", "box"), tr(each(f.price), "per person"),
+            tr(inr(r.median), "typical for this airline"), el("div", { class: "muted", text: `${r.dates.size} departure dates · ${r.prices.length} options tracked` }),
+            f.median ? el("div", { class: "muted", text: v.text }) : null] },
+          el("div", { class: "bar" }, el("i", { style: `width:${(100 * f.price / max).toFixed(1)}%` }))),
+        el("div", { class: "price" }, el("strong", { text: inr(f.price) }), el("div", { class: "small", text: `${each(f.price)} each` })),
+        el("a", { class: "btn primary sm", href: safeLink(f.link), target: "_blank", rel: "noopener", text: "Book ↗",
+          tip: `Opens Google Flights with these dates, ${PAX} adults and business class already set. Choose ${f.airline} there.` }));
+    })) : el("p", { class: "empty", text: "No trips match these filters." }),
+    rows.length > 8 ? el("div", { style: "text-align:center;margin-top:12px" },
+      el("button", { class: "btn ghost", type: "button", text: state.allAirlines ? "Show fewer airlines" : `Show all ${rows.length} airlines`,
+        onclick: () => { state.allAirlines = !state.allAirlines; renderScoped(); } })) : null);
+}
+
+/* ---------- trend ---------- */
+function airlineRows(fares) {
+  const m = new Map();
+  for (const f of fares) {
+    const a = m.get(f.airline) || m.set(f.airline, { airline: f.airline, best: f, prices: [], dates: new Set() }).get(f.airline);
+    a.prices.push(f.price); a.dates.add(f.date);
+    if (f.price < a.best.price) a.best = f;
+  }
+  return [...m.values()].map(a => ({ ...a, median: median(a.prices) })).sort((a, b) => a.best.price - b.best.price);
+}
+function trendSeries() {
+  const rows = filtered((state.data.trend || []).map(r => ({ ...r, stops: null })), r => r.month);
+  const by = { JFK: new Map(), EWR: new Map() };
+  for (const r of rows) { const m = by[r.dest]; if (m) m.set(r.day, Math.min(m.get(r.day) ?? Infinity, r.low)); }
+  return ["JFK", "EWR"].filter(d => state.f.dest === "ALL" || state.f.dest === d)
+    .map(d => ({ name: AIRPORT[d].long, color: AIRPORT[d].color, points: [...by[d].entries()].sort().map(([x, y]) => ({ x, y })) }))
+    .filter(s => s.points.length);
+}
+function sectionTrend() {
+  const series = trendSeries();
+  return el("section", { class: "card" },
+    el("div", { class: "head" }, el("h2", {}, "Prices over time", info("For each day the bot checked, the cheapest round trip it found across all departure dates in your filters. A falling line means fares are getting cheaper."))),
+    el("p", { class: "sub", text: "Cheapest trip found on each day the bot checked." }),
+    series.length > 1 ? el("div", { class: "keys" }, series.map(s => el("span", {}, el("span", { class: "kline", style: `background:${s.color}` }), s.name))) : null,
+    el("div", { class: "chart", id: "trendChart" }));
+}
+
+/* ---------- deals ---------- */
+function badge(level) {
+  const L = LEVEL[level] || LEVEL["PRICE DROP"];
+  return el("span", { class: `badge ${L.cls}`, tip: L.help }, el("span", { "aria-hidden": "true", text: L.icon }), L.label);
+}
+function sectionDeals() {
+  const today = isoOf(new Date());
+  const all = filtered((state.data.deals || []).map(d => ({ ...d, date: d.depart_date, ret: d.return_date, gap: daysBetween(d.depart_date, d.return_date), stops: null })))
+    .filter(d => d.date >= today);
+  const shown = all.slice(0, state.dealsShown);
+  return el("section", { class: "card" },
+    el("div", { class: "head" }, el("h2", {}, "Deals", info("A deal is a trip at least 15% below its usual price, under your target price, or a sharp drop since the previous check. Newest first.")),
+      el("div", { class: "right" }, Object.keys(LEVEL).map(badge))),
+    el("p", { class: "sub", text: "Trips the bot flagged as unusually cheap." }),
+    shown.length ? el("div", { class: "deals" }, shown.map(d => {
+      const cur = state.byKey.get(keyOf(d));
+      const status = !cur ? "No longer offered" : cur.price < d.price ? `✓ Even cheaper now: ${inr(cur.price)}` : cur.price === d.price ? "✓ Still this price" : `Now ${inr(cur.price)}`;
+      return el("article", { class: "deal" },
+        el("div", { class: "top" }, badge(d.level), el("span", { class: "when", text: `Found ${ago(d.created_at)}` })),
+        el("div", { class: "price", text: inr(d.price) }),
+        el("div", { class: "small", text: `${each(d.price)} each · ${d.airline}` }),
+        el("div", { style: "font-weight:600", text: `${fmtDay(d.date)} → ${fmtDay(d.ret)} · ${AIRPORT[d.dest] ? AIRPORT[d.dest].long : d.dest}` }),
+        d.savings ? el("div", { class: "save", text: `Save ${inr(d.savings)} (${pct(d.savings, d.price + d.savings)}) vs ${d.typical ? "usual " + inr(d.typical) : "before"}` }) : null,
+        el("div", { class: "small", text: status }),
+        el("div", { class: "foot" },
+          el("a", { class: "btn primary sm", href: safeLink(cur ? cur.link : d.link), target: "_blank", rel: "noopener", text: "Book ↗" }),
+          el("button", { class: "btn ghost sm", type: "button", text: "Compare this date", onclick: () => openDate(d.date) })));
+    })) : el("p", { class: "empty", text: "No deals yet. They appear once the bot has a few days of prices to compare, or when a fare drops below your target." }),
+    all.length > shown.length ? el("div", { style: "text-align:center;margin-top:12px" },
+      el("button", { class: "btn ghost", type: "button", text: `Show more deals (${all.length - shown.length})`, onclick: () => { state.dealsShown += 6; renderScoped(); } })) : null);
+}
+
+/* ---------- all fares (folded) ---------- */
+const COLS = [
+  { key: "date", label: "Leave", val: f => f.date, help: "Day you fly out of Mumbai" },
+  { key: "ret", label: "Return", val: f => f.ret, help: "Day you fly back from New York" },
+  { key: "dest", label: "To", val: f => f.dest, help: "Airport you land at in New York" },
+  { key: "airline", label: "Airline", val: f => f.airline },
+  { key: "stops", label: "Stops", val: f => f.stops ?? 9, r: true, help: "Stops on the way out. The return also has at most 1" },
+  { key: "price", label: `Total for ${PAX}`, val: f => f.price, r: true, help: `Round trip for ${PAX} people, taxes included` },
+  { key: "chg", label: "Change", val: f => f.prev != null ? f.price - f.prev : 0, r: true, help: "Difference from the previous check" },
+  { key: "typ", label: "vs usual", val: f => f.median ? (f.price - f.median) / f.median : 0, r: true, help: "Compared with the median of the last 14 days for this exact trip" },
+];
+function sectionAll(fares) {
+  const box = el("details", { class: "card all", id: "allFares", open: state.showAll },
+    el("summary", {}, el("h2", { text: "All tracked fares" }),
+      info("Every trip the bot is tracking: the cheapest itinerary per airline, airport and pair of dates. Click a column name to sort."),
+      el("span", { class: "muted", style: "margin-left:auto;font-size:13px", text: `${fares.length.toLocaleString("en-IN")} fares` })));
+  box.addEventListener("toggle", () => { state.showAll = box.open; if (box.open && !$("#fareTable", box)) box.append(fareTable(fares)); });
+  if (state.showAll) box.append(fareTable(fares));
+  return box;
+}
+function fareTable(fares) {
+  const q = state.q.trim().toLowerCase();
+  let rows = q ? fares.filter(f => `${f.date} ${f.ret} ${fmtDay(f.date)} ${f.airline} ${f.flights} ${f.dest}`.toLowerCase().includes(q)) : fares;
+  const col = COLS.find(c => c.key === state.sort.key);
+  rows = [...rows].sort((a, b) => { const x = col.val(a), y = col.val(b); return (x < y ? -1 : x > y ? 1 : a.price - b.price) * state.sort.dir; });
+  const per = 25, pages = Math.max(1, Math.ceil(rows.length / per));
+  state.page = Math.min(state.page, pages - 1);
+  const redraw = () => $("#fareTable").replaceWith(fareTable(filtered(state.all)));
+  const search = el("input", { type: "search", placeholder: "Search airline, flight or date…", value: state.q, style: "min-width:260px", "aria-label": "Search fares" });
+  search.addEventListener("input", e => {
+    state.q = e.target.value; state.page = 0; const pos = e.target.selectionStart; redraw();
+    const s = $("#fareTable input[type=search]"); s.focus(); s.setSelectionRange(pos, pos);
+  });
+  return el("div", { id: "fareTable" },
+    el("div", { class: "tools" }, search, el("span", { class: "muted", text: `${rows.length.toLocaleString("en-IN")} fares` })),
+    rows.length ? el("div", { class: "tw" }, el("table", {},
+      el("thead", {}, el("tr", {}, COLS.map(c => el("th", { class: c.r ? "r" : "", "aria-sort": state.sort.key === c.key ? (state.sort.dir > 0 ? "ascending" : "descending") : null },
+        el("button", { type: "button", tip: c.help ? `${c.help}. Click to sort.` : "Click to sort.",
+          onclick: () => { state.sort = { key: c.key, dir: state.sort.key === c.key ? -state.sort.dir : 1 }; redraw(); } },
+          c.label, state.sort.key === c.key ? (state.sort.dir > 0 ? " ▲" : " ▼") : ""))), el("th", { text: "" }))),
+      el("tbody", {}, rows.slice(state.page * per, state.page * per + per).map(f => {
+        const chg = f.prev != null ? f.price - f.prev : 0;
+        const typ = f.median ? (f.price - f.median) / f.median : null;
+        return el("tr", {},
+          el("td", {}, el("button", { class: "linkish", type: "button", text: fmtDay(f.date), onclick: () => openDate(f.date) })),
+          el("td", { text: `${fmtDay(f.ret)} · ${f.gap}d` }),
+          el("td", { text: f.dest }),
+          el("td", {}, f.airline, f.deal === true ? el("span", { style: "margin-left:6px" }, badge(dealLevel(f))) : null),
+          el("td", { class: "r", text: fmtStops(f.stops) }),
+          el("td", { class: "r", style: "font-weight:650", text: inr(f.price), tip: `${each(f.price)} per person` }),
+          el("td", { class: "r " + (chg < 0 ? "down" : "muted"), text: chg < 0 ? `▼ ${inr(-chg)}` : chg > 0 ? `▲ ${inr(chg)}` : "—" }),
+          el("td", { class: "r " + (typ != null && typ <= -0.05 ? "down" : "muted"), text: typ == null ? "—" : `${typ < 0 ? "▼" : typ > 0 ? "▲" : ""} ${Math.abs(Math.round(typ * 100))}%` }),
+          el("td", {}, el("a", { class: "btn ghost sm", href: safeLink(f.link), target: "_blank", rel: "noopener", text: "Book ↗" })));
+      })))) : el("p", { class: "empty", text: "No fares match." }),
+    pages > 1 ? el("div", { class: "pager" },
+      el("button", { type: "button", disabled: state.page === 0, text: "← Prev", onclick: () => { state.page--; redraw(); } }),
+      el("span", { text: `Page ${state.page + 1} of ${pages}` }),
+      el("button", { type: "button", disabled: state.page >= pages - 1, text: "Next →", onclick: () => { state.page++; redraw(); } })) : null);
+}
+function dealLevel(f) {
+  const d = (state.data.deals || []).find(x => x.depart_date === f.date && x.return_date === f.ret && x.dest === f.dest && x.airline === f.airline);
+  return d ? d.level : "GOOD DEAL";
+}
+
+/* ---------- how it works + footer ---------- */
+function sectionHow() {
+  const step = (title, text) => el("div", { class: "step" }, el("strong", { text: title }), el("p", { text }));
+  return el("section", { class: "card" },
+    el("div", { class: "head" }, el("h2", { text: "How it works" })),
+    el("div", { class: "steps", style: "margin-top:10px" },
+      step("1 · Checks every 30 minutes", `Google Flights is searched for every day you could leave (1 March to 31 July 2027), each with a ${CFG.tripDays} day return, for ${PAX} adults in business class.`),
+      step("2 · Keeps only good options", "Every flight must be business class with at most 1 stop each way. For each pair of dates and each airline, only the cheapest option is kept."),
+      step("3 · Learns what's normal", "Each trip's price is saved every day. The usual price is the median of the last 14 days, and anything well below it is flagged as a deal.")));
+}
+function renderFooter() {
+  $("#footer").replaceChildren(
+    el("div", { text: `Live from the bot's database · updated ${fmtTime(state.data.generated_at)} · refreshes every 5 minutes` }),
+    el("div", { text: `Round-trip business class for ${PAX} adults, in INR. Fares change fast: always confirm on Google Flights before paying.` }));
+}
+
+/* ---------- charts ---------- */
+function niceScale(lo, hi, n = 5, zero = false) {
+  if (zero) lo = 0;
+  if (lo === hi) { lo = lo * 0.9; hi = hi * 1.1 || 1; }
+  const raw = (hi - lo) / n, mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map(k => k * mag).find(s => s >= raw);
+  const min = Math.floor(lo / step) * step, max = Math.ceil(hi / step) * step;
+  const ticks = []; for (let v = min; v <= max + step / 2; v += step) ticks.push(+v.toFixed(6));
+  return { ticks, min, max };
+}
+function lineChart(host, series, { height = 260, empty = "The trend appears once the bot has checked on two different days." } = {}) {
+  host.replaceChildren();
+  const pts = series.flatMap(s => s.points);
+  const xs = [...new Set(pts.map(p => p.x))].sort();
+  if (xs.length < 2) { host.append(el("p", { class: "empty", text: pts.length ? empty : "No price history for these filters yet." })); return; }
+  const W = Math.max(320, host.clientWidth), H = height, m = { l: 56, r: 104, t: 12, b: 28 };
+  const pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const t0 = dOf(xs[0]).getTime(), t1 = dOf(xs.at(-1)).getTime();
+  const X = x => m.l + (dOf(x).getTime() - t0) / (t1 - t0) * pw;
+  const sc = niceScale(Math.min(...pts.map(p => p.y)), Math.max(...pts.map(p => p.y)), 4);
+  const Y = v => m.t + ph - (v - sc.min) / (sc.max - sc.min) * ph;
+  const svg = sv("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Line chart: ${series.map(s => s.name).join(", ")}` });
+  sc.ticks.forEach(t => svg.append(sv("line", { x1: m.l, x2: m.l + pw, y1: Y(t), y2: Y(t), class: "grid" }),
+    sv("text", { x: m.l - 8, y: Y(t) + 4, "text-anchor": "end", class: "tick" }, lakhAxis(t))));
+  svg.append(sv("line", { x1: m.l, x2: m.l + pw, y1: m.t + ph, y2: m.t + ph, class: "axis" }));
+  const nx = Math.min(xs.length, Math.max(2, Math.floor(pw / 80)));
+  const shownX = [...new Set(Array.from({ length: nx }, (_, i) => xs[Math.round(i * (xs.length - 1) / (nx - 1))]))];
+  shownX.forEach((x, i) => svg.append(sv("text", { x: X(x), y: H - 6, class: "tick", "text-anchor": i === 0 ? "start" : i === shownX.length - 1 ? "end" : "middle" }, fmtShort(x))));
+  for (const s of series) svg.append(sv("path", { class: "line", style: `stroke:${s.color}`, d: s.points.map((p, i) => `${i ? "L" : "M"}${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)}`).join("") }));
+  for (const s of series) { const p = s.points.at(-1); svg.append(sv("circle", { cx: X(p.x), cy: Y(p.y), r: 4.5, class: "dot", style: `fill:${s.color}` })); }
+  const ends = series.map(s => ({ s, y: Y(s.points.at(-1).y), p: s.points.at(-1) })).sort((a, b) => a.y - b.y);
+  if (ends.every((e, i) => !i || e.y - ends[i - 1].y >= 30)) ends.forEach(e => svg.append(
+    sv("text", { x: X(e.p.x) + 10, y: e.y - 3, class: "end-label" }, e.s.name),
+    sv("text", { x: X(e.p.x) + 10, y: e.y + 12, class: "end-value" }, lakh(e.p.y))));
+  const cross = sv("line", { y1: m.t, y2: m.t + ph, class: "cross", visibility: "hidden" });
+  const hit = sv("rect", { x: m.l - 6, y: m.t, width: pw + 12, height: ph, fill: "transparent", class: "hit", tabindex: 0, "aria-label": "Use the left and right arrow keys to read values" });
+  svg.append(cross, hit);
+  let cur = xs.length - 1;
+  const at = (idx, cx, cy) => {
+    cur = idx; const x = xs[idx];
+    cross.setAttribute("x1", X(x)); cross.setAttribute("x2", X(x)); cross.setAttribute("visibility", "visible");
+    const r = svg.getBoundingClientRect();
+    showTip([tt(`Checked ${fmtDayYear(x)}`), ...series.map(s => { const p = s.points.find(p => p.x === x); return p ? tr(inr(p.y), s.name, s.color) : null; })],
+      cx ?? r.left + X(x), cy ?? r.top + m.t + 10);
+  };
+  hit.addEventListener("pointermove", e => {
+    const px = e.clientX - svg.getBoundingClientRect().left;
+    let best = 0; xs.forEach((x, i) => { if (Math.abs(X(x) - px) < Math.abs(X(xs[best]) - px)) best = i; });
+    at(best, e.clientX, e.clientY);
+  });
+  const off = () => { cross.setAttribute("visibility", "hidden"); hideTip(); };
+  hit.addEventListener("pointerleave", off); hit.addEventListener("blur", off); hit.addEventListener("focus", () => at(cur));
+  hit.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") { at(Math.max(0, cur - 1)); e.preventDefault(); }
+    if (e.key === "ArrowRight") { at(Math.min(xs.length - 1, cur + 1)); e.preventDefault(); }
+  });
+  host.append(svg);
+}
+function runsChart(host, runs) {
+  host.replaceChildren();
+  const now = Date.now(), from = now - 864e5;
+  const rows = runs.filter(r => new Date(r.ran_at).getTime() >= from);
+  if (!rows.length) { host.append(el("p", { class: "empty", text: "No checks in the last 24 hours." })); return; }
+  const W = Math.max(320, host.clientWidth), H = 150, m = { l: 38, r: 8, t: 8, b: 24 };
+  const pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const sc = niceScale(0, Math.max(...rows.map(r => r.searches || 0), 1), 3, true);
+  const X = t => m.l + (t - from) / (now - from) * pw, Y = v => m.t + ph - v / sc.max * ph;
+  const w = Math.max(3, Math.min(10, pw / 56));
+  const svg = sv("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Searches per check over the last 24 hours" });
+  sc.ticks.forEach(t => svg.append(sv("line", { x1: m.l, x2: m.l + pw, y1: Y(t), y2: Y(t), class: "grid" }),
+    sv("text", { x: m.l - 6, y: Y(t) + 4, "text-anchor": "end", class: "tick" }, t)));
+  for (let h = 0; h <= 24; h += 6) svg.append(sv("text", { x: X(from + h * 36e5), y: H - 6, class: "tick", "text-anchor": h === 0 ? "start" : h === 24 ? "end" : "middle" }, h === 24 ? "now" : fmtClock(from + h * 36e5)));
+  svg.append(sv("line", { x1: m.l, x2: m.l + pw, y1: Y(0), y2: Y(0), class: "axis" }));
+  const col = (x, yTop, yBot, round) => round
+    ? `M${x},${yBot}V${yTop + 2}Q${x},${yTop} ${x + 2},${yTop}H${x + w - 2}Q${x + w},${yTop} ${x + w},${yTop + 2}V${yBot}Z`
+    : `M${x},${yBot}V${yTop}H${x + w}V${yBot}Z`;
+  for (const r of rows) {
+    const t = new Date(r.ran_at).getTime(), x = X(t) - w / 2;
+    const okN = (r.searches || 0) - (r.searches_failed || 0), failN = r.searches_failed || 0;
+    if (okN > 0) svg.append(sv("path", { style: "fill:var(--s1)", d: col(x, Y(okN), Y(0), !failN) }));
+    if (failN > 0) svg.append(sv("path", { style: "fill:var(--serious)", d: col(x, Y(okN + failN), Y(okN) - 2, true) }));
+    const hitR = sv("rect", { x: X(t) - Math.max(w, 12) / 2, y: m.t, width: Math.max(w, 12), height: ph, fill: "transparent", tabindex: 0, "aria-label": `${fmtTime(r.ran_at)}: ${okN} searches worked, ${failN} failed` });
+    attachTip(hitR, () => [tt(fmtTime(r.ran_at)), tr(String(okN), "searches worked", "var(--s1)", "box"),
+      failN ? tr(`⚠ ${failN}`, "failed", "var(--serious)", "box") : null,
+      el("div", { class: "muted", text: `${(r.fares_found || 0).toLocaleString("en-IN")} fares · ${r.new_deals || 0} new deals · ${r.seconds ?? "?"} s` })]);
+    svg.append(hitR);
+  }
+  host.append(svg);
+}
+function drawCharts() {
+  const r = $("#runsChart"); if (r) runsChart(r, state.data.runs || []);
+  const t = $("#trendChart"); if (t) lineChart(t, trendSeries());
+}
+
+/* ---------- date drawer ---------- */
+function sparkline(points) {
+  if (points.length < 2) return el("span", { class: "muted", text: points.length ? "1 day" : "—" });
+  const W = 72, H = 26, ys = points.map(p => p.y), lo = Math.min(...ys), hi = Math.max(...ys);
+  const X = i => 2 + i / (points.length - 1) * (W - 4), Y = v => hi === lo ? H / 2 : 3 + (hi - v) / (hi - lo) * (H - 6);
+  const svg = sv("svg", { class: "spark", width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", tabindex: 0, "aria-label": `Lowest ${inr(lo)}, highest ${inr(hi)}` });
+  svg.append(sv("path", { d: points.map((p, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(p.y).toFixed(1)}`).join("") }), sv("circle", { cx: X(points.length - 1), cy: Y(ys.at(-1)), r: 2.5 }));
+  attachTip(svg, () => [tt(`Price over ${points.length} days`), tr(inr(lo), "lowest"), tr(inr(hi), "highest"), tr(inr(ys.at(-1)), "latest")]);
+  return svg;
+}
+async function openDate(iso) {
+  hideTip(); closeDrawer();
+  const fares = state.all.filter(f => f.date === iso).sort((a, b) => a.price - b.price);
+  const gaps = [...new Set(fares.map(f => f.gap))].sort((a, b) => a - b);
+  const chartHost = el("div", { class: "chart" }, el("p", { class: "empty", text: "Loading price history…" }));
+  const rows = fares.map(f => ({ f, spark: el("td", {}, el("span", { class: "muted", text: "…" })) }));
+  const drawer = el("aside", { class: "drawer", role: "dialog", "aria-modal": "true", "aria-label": `Trips leaving ${fmtDayLong(iso)}` },
+    el("div", { class: "dhead" },
+      el("div", {}, el("div", { class: "muted", text: "Leaving Mumbai on" }), el("h2", { text: fmtDayLong(iso) }),
+        el("div", { class: "muted", text: fares.length ? `${fares.length} options · from ${inr(fares[0].price)} for ${PAX}` : "No fares tracked for this date" })),
+      el("button", { class: "close", type: "button", "aria-label": "Close", text: "✕", onclick: closeDrawer })),
+    gaps.length ? el("div", { class: "returns" }, gaps.map(g => {
+      const b = minBy(fares.filter(f => f.gap === g));
+      return el("div", { class: "ret" },
+        el("div", { class: "k" }, `Back ${fmtDay(b.ret)} · ${g} days`, info(`Cheapest round trip if you fly back ${g} days later.`)),
+        el("div", { class: "v", text: inr(b.price) }), el("div", { class: "muted", style: "font-size:12.5px", text: `${each(b.price)} each · ${b.airline}` }));
+    })) : null,
+    el("section", { class: "card" },
+      el("div", { class: "head" }, el("h2", {}, "Price over time for this date", info("Each line is a trip length: the cheapest price found for that return on each day the bot checked."))),
+      el("div", { class: "keys", style: "margin-top:6px" }, gaps.map((g, i) => el("span", {}, el("span", { class: "kline", style: `background:${GAP_COLORS[i % 3]}` }), `${g}-day trip`))),
+      chartHost),
+    el("section", { class: "card" },
+      el("div", { class: "head" }, el("h2", {}, "Every option", info("All airlines and return dates for this departure, whatever the page filters say. History shows the lowest price each day."))),
+      fares.length ? el("div", { class: "tw", style: "margin-top:10px" }, el("table", {},
+        el("thead", {}, el("tr", {}, ["Airline", "Return", `Total for ${PAX}`, "Usual", "History", ""].map((h, i) => el("th", { class: i === 2 || i === 3 ? "r" : "", text: h })))),
+        el("tbody", {}, rows.map(({ f, spark }) => el("tr", {},
+          el("td", {}, el("strong", { text: f.airline }),
+            el("div", { class: "muted", style: "font-size:12px", text: `${fmtStops(f.stops)} · ${fmtDur(f.mins)} out · ${f.flights} · into ${f.dest}` })),
+          el("td", { text: `${fmtDay(f.ret)} · ${f.gap}d` }),
+          el("td", { class: "r" }, el("div", { style: "font-weight:650", text: inr(f.price) }), el("div", { class: "muted", style: "font-size:12px", text: `${each(f.price)} each` })),
+          el("td", { class: "r muted", text: f.median ? inr(f.median) : "—", tip: f.median ? `Median of the last ${f.samples} days for this exact trip` : "Needs 3 days of history" }),
+          spark,
+          el("td", {}, el("a", { class: "btn primary sm", href: safeLink(f.link), target: "_blank", rel: "noopener", text: "Book ↗" })))))))
+        : el("p", { class: "empty", text: "Nothing tracked for this date." })));
+  document.body.append(el("div", { class: "scrim", onclick: closeDrawer }), drawer);
+  document.body.style.overflow = "hidden";
+  $(".close", drawer).focus();
+  try {
+    const hist = await rpc("fare_trend", { p_date: iso });
+    const byGap = new Map(), perFare = new Map();
+    for (const h of hist) {
+      const g = daysBetween(iso, h.ret);
+      const m = byGap.get(g) || byGap.set(g, new Map()).get(g);
+      m.set(h.day, Math.min(m.get(h.day) ?? Infinity, h.low));
+      const k = `${h.ret}|${h.dest}|${h.airline}`; (perFare.get(k) || perFare.set(k, []).get(k)).push({ x: h.day, y: h.low });
+    }
+    lineChart(chartHost, gaps.map((g, i) => ({ name: `${g}-day trip`, color: GAP_COLORS[i % 3],
+      points: [...(byGap.get(g) || new Map()).entries()].sort().map(([x, y]) => ({ x, y })) })).filter(s => s.points.length),
+      { height: 230, empty: "Only one day of history so far for this date." });
+    for (const { f, spark } of rows) spark.replaceChildren(sparkline((perFare.get(`${f.ret}|${f.dest}|${f.airline}`) || []).sort((a, b) => a.x < b.x ? -1 : 1)));
+  } catch (e) {
+    chartHost.replaceChildren(el("p", { class: "empty", text: "Couldn't load history: " + e.message }));
+  }
+}
+function closeDrawer() { hideTip(); document.querySelectorAll(".drawer, .scrim").forEach(n => n.remove()); document.body.style.overflow = ""; }
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+
+/* ---------- setup screen (when config.js has no key) ---------- */
+function renderSetup() {
+  setPill("late", "Not connected");
+  const url = el("input", { type: "url", placeholder: "https://xxxx.supabase.co", value: CFG.supabaseUrl || localStorage.getItem(LS.url) || "" });
+  const key = el("input", { type: "text", placeholder: "sb_publishable_…", value: localStorage.getItem(LS.key) || "" });
+  $("#app").replaceChildren(el("section", { class: "card setup" },
+    el("h2", { text: "Connect the dashboard to the bot's database" }),
+    el("p", { class: "muted", text: "Best: fill in docs/config.js once. Or paste the values here; they're saved in this browser only. Use the publishable key (sb_publishable_…), never the secret key." }),
+    el("label", {}, "Supabase Project URL", url), el("label", {}, "Publishable key", key),
+    el("div", {}, el("button", { class: "btn primary", type: "button", text: "Connect", onclick: () => {
+      localStorage.setItem(LS.url, url.value.trim()); localStorage.setItem(LS.key, key.value.trim()); load();
+    } }))));
+}
+
+/* ---------- theme, refresh, resize ---------- */
+const savedTheme = localStorage.getItem(LS.theme);
+if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+$("#themeBtn").addEventListener("click", () => {
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  const next = dark ? "light" : "dark";
+  document.documentElement.dataset.theme = next; localStorage.setItem(LS.theme, next);
+});
+$("#refreshBtn").addEventListener("click", load);
+setInterval(() => { if (!document.hidden && !document.querySelector(".drawer")) load(); }, REFRESH_MS);
+let resizeTimer, lastWidth = innerWidth;
+addEventListener("resize", () => {
+  if (innerWidth === lastWidth) return; lastWidth = innerWidth;
+  clearTimeout(resizeTimer); resizeTimer = setTimeout(() => state.data && drawCharts(), 150);
+});
+load();
+</script>
+</body>
+</html>

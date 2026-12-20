@@ -1,0 +1,4 @@
+depart_date,return_date,dest,airline,seen_on,low_price,last_price
+2027-04-15,2027-05-04,JFK,Kuwait Airways,2026-12-01,637490,637490
+2027-04-15,2027-05-04,JFK,Kuwait Airways,2026-12-05,628000,631200
+2027-04-15,2027-05-03,EWR,Emirates,2026-12-05,750084,750084
