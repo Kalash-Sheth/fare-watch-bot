@@ -1,8 +1,8 @@
 name: Fare watch
 
 on:
-  # schedule:                # paused while a new fare source is tested
-  #   - cron: '7,37 * * * *'   # every 30 minutes (GitHub may start runs a few minutes late)
+  schedule:
+    - cron: '7,37 * * * *'   # every 30 minutes (GitHub may start runs a few minutes late)
   workflow_dispatch:          # "Run workflow" button for a manual check
   push:
     branches: [main]          # runs the offline tests only
@@ -29,23 +29,64 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: python -m unittest -v
-      - name: ITA Matrix test (temporary)
-        continue-on-error: true
+
+  watch:
+    # Runs by default. To pause, add the repository variable WATCH_ENABLED = no.
+    if: github.event_name != 'push' && vars.WATCH_ENABLED != 'no'
+    # The Supabase secrets live in the "fare_bot" environment (Settings > Environments).
+    environment: fare_bot
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: write          # lets the last step keep the schedule from being auto-disabled
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Check the Supabase secrets are set
+        # Prints only whether each secret exists and its shape, never its value.
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: |
-          pip install -q "git+https://github.com/YogevKr/itamx"
-          CLIENT=$(python -c "import itamx.client as c; print(c.__file__)")
-          sed -i '/"internalUser": False,/d' "$CLIENT"
-          START=$(date +%s)
-          itamx search BOM JFK,EWR 2027-04-15 2027-05-04 --cabin BUSINESS --adults 2 --max-stops 1 --currency INR --sales-city BOM --output json > ita.json 2> ita.err || true
-          SECS=$(( $(date +%s) - START ))
-          python - "$SECS" <<'PY'
-          import json, sys
-          secs = sys.argv[1]
-          try:
-              d = json.load(open("ita.json"))
-              sols = d.get("solutions", [])
-              best = sols[0] if sols else {}
-              print(f"::warning title=ita::{len(sols)} solutions in {secs}s; cheapest: {json.dumps(best)[:600]}")
-          except Exception as e:
-              print(f"::warning title=ita::failed after {secs}s: {e} :: {open('ita.err').read()[-500:]} :: {open('ita.json').read()[:300]}")
-          PY
+          problems=""
+          [ -n "$SUPABASE_URL" ] || problems="$problems SUPABASE_URL is missing."
+          [ -n "$SUPABASE_SECRET_KEY" ] || problems="$problems SUPABASE_SECRET_KEY is missing."
+          if [ -n "$SUPABASE_URL" ] && ! printf '%s' "$SUPABASE_URL" | grep -Eq '^https://[a-z0-9]+\.supabase\.co/?$'; then
+            problems="$problems SUPABASE_URL should look like https://abcd.supabase.co (no quotes, spaces or /rest/v1)."
+          fi
+          if [ -n "$SUPABASE_SECRET_KEY" ] && ! printf '%s' "$SUPABASE_SECRET_KEY" | grep -Eq '^(sb_secret_|eyJ)[^[:space:]]+$'; then
+            problems="$problems SUPABASE_SECRET_KEY should start with sb_secret_ and have no quotes or spaces."
+          fi
+          if [ -n "$problems" ]; then
+            echo "::error title=Supabase secrets::$problems Add them under Settings > Secrets and variables > Actions > Secrets > Repository secrets (not Environment secrets)."
+            exit 1
+          fi
+          echo "Both secrets are present and look right."
+      - name: Check fares
+        run: python main.py
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          UPLOAD_BATCH_BYTES: '200000'   # GitHub's network handles bigger uploads than home VPNs
+          # Optional overrides, set under Settings -> Secrets and variables -> Actions -> Variables
+          ADULTS: ${{ vars.ADULTS }}
+          RETURN_GAPS: ${{ vars.RETURN_GAPS }}
+          SEARCHES_PER_RUN: ${{ vars.SEARCHES_PER_RUN }}
+          MAX_STOPS: ${{ vars.MAX_STOPS }}
+          TARGET_INR: ${{ vars.TARGET_INR }}
+          DEAL_PCT: ${{ vars.DEAL_PCT }}
+          DROP_MIN_INR: ${{ vars.DROP_MIN_INR }}
+      - name: Keep schedule alive
+        # GitHub disables schedules in repos with no activity for 60 days.
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable fare-watch.yml --repo "$GITHUB_REPOSITORY"

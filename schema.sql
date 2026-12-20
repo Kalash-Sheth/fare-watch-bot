@@ -15,6 +15,20 @@ begin
   end if;
 end $$;
 
+-- One-time reset when switching the fare source to ITA Matrix: earlier rows came from
+-- Google Flights (18-20 day trips) and would create fake drops against Matrix prices.
+-- Fires only while fare_checks (new in this version) does not exist yet.
+do $$
+begin
+  if not exists (select 1 from information_schema.tables
+                 where table_schema = 'public' and table_name = 'fare_checks')
+     and exists (select 1 from information_schema.tables
+                 where table_schema = 'public' and table_name = 'fare_latest')
+  then
+    truncate public.fare_latest, public.fare_daily, public.fare_deals, public.fare_runs;
+  end if;
+end $$;
+
 -- Latest known fare for each trip: departure date, return date, airport and airline.
 -- price = round trip, business class, total for all travellers (2 adults), INR.
 create table if not exists public.fare_latest (
@@ -27,6 +41,9 @@ create table if not exists public.fare_latest (
   flights         text,                -- outbound flight numbers
   stops           smallint,            -- outbound stops
   duration_min    integer,             -- outbound minutes
+  ret_flights     text,                -- return flight numbers
+  ret_stops       smallint,
+  ret_duration_min integer,
   link            text,                -- Google Flights results for this exact trip
   is_deal         boolean     not null default false,  -- a deal right now (as of the last check)
   last_deal_price integer,             -- price when this trip was last recorded as a deal
@@ -52,6 +69,19 @@ create index if not exists fare_daily_seen_on on public.fare_daily (seen_on);
 
 -- Columns added after the first round-trip release (safe on new and existing tables).
 alter table public.fare_latest add column if not exists is_deal boolean not null default false;
+alter table public.fare_latest add column if not exists ret_flights text;
+alter table public.fare_latest add column if not exists ret_stops smallint;
+alter table public.fare_latest add column if not exists ret_duration_min integer;
+alter table public.fare_deals  add column if not exists ret_flights text;
+
+-- When each (departure, return) pair was last searched, so each run checks the oldest ones.
+create table if not exists public.fare_checks (
+  depart_date date        not null,
+  return_date date        not null,
+  checked_at  timestamptz not null default now(),
+  fares_found integer,
+  primary key (depart_date, return_date)
+);
 
 -- Every new deal the bot found. "notified" is for the Telegram step later.
 create table if not exists public.fare_deals (
@@ -68,6 +98,7 @@ create table if not exists public.fare_deals (
   savings      integer,
   reasons      text,
   flights      text,
+  ret_flights  text,
   link         text,
   notified     boolean not null default false
 );
@@ -90,10 +121,11 @@ alter table public.fare_latest enable row level security;
 alter table public.fare_daily  enable row level security;
 alter table public.fare_deals  enable row level security;
 alter table public.fare_runs   enable row level security;
-revoke all on public.fare_latest, public.fare_daily, public.fare_deals, public.fare_runs
+alter table public.fare_checks enable row level security;
+revoke all on public.fare_latest, public.fare_daily, public.fare_deals, public.fare_runs, public.fare_checks
   from public, anon, authenticated;
 grant select, insert, update, delete
-  on public.fare_latest, public.fare_daily, public.fare_deals, public.fare_runs to service_role;
+  on public.fare_latest, public.fare_daily, public.fare_deals, public.fare_runs, public.fare_checks to service_role;
 
 
 -- ============ Bot functions (service_role only) ============
@@ -126,7 +158,12 @@ as $$
         where seen_on >= since.d
           and depart_date >= (now() at time zone 'Asia/Kolkata')::date
         group by depart_date, return_date, dest, airline
-      ) x), '[]'::jsonb)
+      ) x), '[]'::jsonb),
+    'checks', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'depart_date', c.depart_date, 'return_date', c.return_date, 'checked_at', c.checked_at))
+      from fare_checks c
+      where c.depart_date >= (now() at time zone 'Asia/Kolkata')::date), '[]'::jsonb)
   );
 $$;
 
@@ -141,18 +178,23 @@ declare
   n integer;
 begin
   insert into fare_latest as t (depart_date, return_date, dest, airline, price, flights, stops,
-                                duration_min, link, is_deal, last_deal_price, last_seen)
+                                duration_min, ret_flights, ret_stops, ret_duration_min, link,
+                                is_deal, last_deal_price, last_seen)
   select f.depart_date, f.return_date, f.dest, f.airline, f.price, f.flights, f.stops,
-         f.duration_min, f.link, coalesce(f.is_deal, false), f.last_deal_price, now()
+         f.duration_min, f.ret_flights, f.ret_stops, f.ret_duration_min, f.link,
+         coalesce(f.is_deal, false), f.last_deal_price, now()
   from jsonb_to_recordset(fares) as f(depart_date date, return_date date, dest text, airline text,
-       price integer, flights text, stops smallint, duration_min integer, link text,
-       is_deal boolean, last_deal_price integer)
+       price integer, flights text, stops smallint, duration_min integer, ret_flights text,
+       ret_stops smallint, ret_duration_min integer, link text, is_deal boolean, last_deal_price integer)
   on conflict (depart_date, return_date, dest, airline) do update set
     prev_price      = t.price,
     price           = excluded.price,
     flights         = excluded.flights,
     stops           = excluded.stops,
     duration_min    = excluded.duration_min,
+    ret_flights     = excluded.ret_flights,
+    ret_stops       = excluded.ret_stops,
+    ret_duration_min = excluded.ret_duration_min,
     link            = excluded.link,
     is_deal         = excluded.is_deal,
     last_deal_price = excluded.last_deal_price,
@@ -171,9 +213,26 @@ begin
 end;
 $$;
 
-revoke execute on function public.fare_context(integer), public.save_fares(jsonb)
+-- Records which (departure, return) pairs were just searched.
+create or replace function public.mark_checked(checks jsonb)
+returns integer
+language sql
+set search_path = public
+as $$
+  with up as (
+    insert into fare_checks as k (depart_date, return_date, checked_at, fares_found)
+    select c.depart_date, c.return_date, now(), c.fares_found
+    from jsonb_to_recordset(checks) as c(depart_date date, return_date date, fares_found integer)
+    on conflict (depart_date, return_date) do update set
+      checked_at = excluded.checked_at, fares_found = excluded.fares_found
+    returning 1)
+  select count(*)::integer from up;
+$$;
+
+revoke execute on function public.fare_context(integer), public.save_fares(jsonb), public.mark_checked(jsonb)
   from public, anon, authenticated;
-grant execute on function public.fare_context(integer), public.save_fares(jsonb) to service_role;
+grant execute on function public.fare_context(integer), public.save_fares(jsonb), public.mark_checked(jsonb)
+  to service_role;
 
 
 -- ============ Dashboard functions (read-only, callable with the publishable key) ============
@@ -201,7 +260,8 @@ as $$
       select jsonb_agg(jsonb_build_object(
         'date', l.depart_date, 'ret', l.return_date, 'dest', l.dest, 'airline', l.airline,
         'price', l.price, 'prev', l.prev_price, 'flights', l.flights, 'stops', l.stops,
-        'mins', l.duration_min, 'link', l.link, 'last_seen', l.last_seen,
+        'mins', l.duration_min, 'ret_flights', l.ret_flights, 'ret_stops', l.ret_stops,
+        'ret_mins', l.ret_duration_min, 'link', l.link, 'last_seen', l.last_seen,
         'median', round(m.median), 'samples', m.samples, 'deal', l.is_deal)
         order by l.depart_date, l.price)
       from fare_latest l

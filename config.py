@@ -23,16 +23,19 @@ DESTINATIONS = ("JFK", "EWR")
 # Departure window. Each departure date is searched with every return gap below.
 TRAVEL_START = date.fromisoformat(os.getenv("TRAVEL_START") or "2027-03-01")
 TRAVEL_END = date.fromisoformat(os.getenv("TRAVEL_END") or "2027-07-31")
-# Round trip: return this many days after departure ("18,19,20").
-RETURN_GAPS = [int(x) for x in (os.getenv("RETURN_GAPS") or "18,19,20").split(",") if x.strip()]
+# Round trip: return this many days after departure (comma list allowed, e.g. "18,19,20").
+RETURN_GAPS = [int(x) for x in (os.getenv("RETURN_GAPS") or "20").split(",") if x.strip()]
 ADULTS = _int("ADULTS", 2)
 # 0 = non-stop only, 1 = non-stop or one stop (applies to both directions).
 MAX_STOPS = _int("MAX_STOPS", 1)
 TIMEZONE = "Asia/Kolkata"
 
-# --- Search ------------------------------------------------------------------
-# Parallel searches. The library also enforces a global limit of 10 requests a second.
-SEARCH_WORKERS = _int("SEARCH_WORKERS", 6)
+# --- Search (ITA Matrix, ~30 s per search) ------------------------------------
+# Date pairs searched per run, oldest-checked first. 52 of 153 pairs per 30-minute run
+# refreshes every pair about every 1.5 hours.
+SEARCHES_PER_RUN = _int("SEARCHES_PER_RUN", 52)
+# Searches running at the same time (kept low to be polite to ITA Matrix).
+SEARCH_WORKERS = _int("SEARCH_WORKERS", 4)
 # Ignore outbound journeys longer than this door-to-door (0 = keep everything).
 MAX_DURATION_HOURS = _int("MAX_DURATION_HOURS", 30)
 

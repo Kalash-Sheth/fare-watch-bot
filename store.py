@@ -14,7 +14,9 @@ class HistoryBook:
     """Previous prices and medians for every fare, as returned by the fare_context() SQL function."""
 
     def __init__(self, data: dict | None = None):
-        data = data or {"latest": [], "exact": []}
+        data = data or {"latest": [], "exact": [], "checks": []}
+        # When each (departure, return) pair was last searched successfully, for the rotation.
+        self.checked = {(r["depart_date"], r["return_date"]): r["checked_at"] for r in data.get("checks", [])}
         self.latest = {(r["depart_date"], r["return_date"], r["dest"], r["airline"]): r for r in data["latest"]}
         self.exact = {(r["depart_date"], r["return_date"], r["dest"], r["airline"]): r for r in data["exact"]}
 
@@ -64,10 +66,11 @@ def load_history() -> HistoryBook:
 
 
 def save(quotes: list[Quote], deal_state: dict[tuple, tuple[bool, int | None]],
-         new_deals: list[Deal], run: dict) -> None:
-    """Write this run's fares (with deal status), the new deals and a run log row.
+         new_deals: list[Deal], run: dict, checked: list[tuple[str, str]] = ()) -> None:
+    """Write this run's fares (with deal status), new deals, searched pairs and a run log row.
 
     deal_state maps each trip to (is a deal right now, last recorded deal price).
+    checked lists the (departure, return) pairs searched successfully in this run.
     """
     fares = []
     for q in quotes:
@@ -77,14 +80,20 @@ def save(quotes: list[Quote], deal_state: dict[tuple, tuple[bool, int | None]],
                       dest=d.quote.dest, airline=d.quote.airline,
                       level=d.level, price=d.quote.price, prev_price=d.prev_price,
                       typical=d.typical, savings=d.savings, reasons="; ".join(d.reasons),
-                      flights=d.quote.flights, link=d.quote.link)
+                      flights=d.quote.flights, ret_flights=d.quote.ret_flights, link=d.quote.link)
                  for d in new_deals]
+    found = {}
+    for q in quotes:
+        found[(q.depart_date, q.return_date)] = found.get((q.depart_date, q.return_date), 0) + 1
+    check_rows = [dict(depart_date=o, return_date=r, fares_found=found.get((o, r), 0)) for o, r in checked]
     minimal = {"Prefer": "return=minimal"}
     with _client() as c:
         for batch in batches(fares):
             _post(c, "/rpc/save_fares", json={"fares": batch})
         for batch in batches(deal_rows):
             _post(c, "/fare_deals", json=batch, headers=minimal)
+        for batch in batches(check_rows):
+            _post(c, "/rpc/mark_checked", json={"checks": batch})
         _post(c, "/fare_runs", json=run, headers=minimal)
 
 

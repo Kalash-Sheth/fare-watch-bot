@@ -1,10 +1,11 @@
 """Mumbai -> New York (JFK/EWR) business-class fare watch.
 
-Round trips, business class, 2 adults, 18-20 days, non-stop or 1 stop (see config.py).
+Round trips, business class, 2 adults, 20-day trips, non-stop or 1 stop (see config.py).
+Fares come from ITA Matrix. Each run searches the date pairs checked longest ago.
 
-    python main.py                          one full check: search, detect deals, save to Supabase
+    python main.py                          one run: search, detect deals, save to Supabase
     python main.py --dry-run                search and print deals; nothing saved
-    python main.py --dry-run --searches 6   quick test on the first 6 date pairs only
+    python main.py --dry-run --searches 3   quick test with only 3 searches
 """
 import argparse
 import logging
@@ -25,8 +26,8 @@ LEVEL_ORDER = {"EXCEPTIONAL DEAL": 0, "GOOD DEAL": 1, "PRICE DROP": 2}
 
 def run(dry_run: bool = False, max_searches: int | None = None) -> int:
     now = datetime.now(timezone.utc)
-    pairs = fares.travel_pairs(now.astimezone(ZoneInfo(config.TIMEZONE)).date())[:max_searches]
-    if not pairs:
+    all_pairs = fares.travel_pairs(now.astimezone(ZoneInfo(config.TIMEZONE)).date())
+    if not all_pairs:
         print("Travel window is over. Disable the GitHub workflow.")
         return 0
 
@@ -35,11 +36,12 @@ def run(dry_run: bool = False, max_searches: int | None = None) -> int:
         print("Dry run without Supabase: no price history, so only TARGET_INR deals can show.")
     else:
         history = store.load_history()
+    pairs = fares.pick_pairs(all_pairs, history.checked, max_searches or config.SEARCHES_PER_RUN)
 
     started = time.time()
     quotes, failed = fares.sweep(pairs)
     seconds = round(time.time() - started)
-    print(f"Ran {len(pairs)} round-trip searches in {seconds}s: "
+    print(f"Ran {len(pairs)} of {len(all_pairs)} round-trip searches in {seconds}s: "
           f"{len(quotes)} airline fares, {len(failed)} searches failed.")
 
     found: list[tuple[deals.Deal, deals.History]] = []
@@ -75,7 +77,8 @@ def run(dry_run: bool = False, max_searches: int | None = None) -> int:
               f"(save {deals.inr(d.savings)}) - {'; '.join(d.reasons)}")
     _github_summary(summary, found)
     if not dry_run:
-        store.save(quotes, deal_state, new_deals, summary)
+        checked = [p for p in pairs if p not in set(failed)]  # failed pairs are retried first next run
+        store.save(quotes, deal_state, new_deals, summary, checked=checked)
 
     if not quotes or len(failed) > len(pairs) / 2:
         log.error("Most searches failed. Google may be blocking or the page format changed.")

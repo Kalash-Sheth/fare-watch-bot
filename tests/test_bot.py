@@ -6,12 +6,12 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
 import httpx
-from fli.models import Airline, Airport, FlightLeg, FlightResult, SeatType
 
 import config
 import deals
 import fares
 import main
+import matrix
 import store
 from deals import History
 from fares import Quote
@@ -19,9 +19,22 @@ from fares import Quote
 NOW = datetime(2027, 1, 10, 6, 0, tzinfo=timezone.utc)
 
 
-def quote(price, airline="Emirates", out="2027-04-15", back="2027-05-04", dest="JFK"):
-    return Quote(out, back, dest, airline, price, "EK509 + EK203", 1, 1195,
-                 "https://www.google.com/travel/flights/search?tfs=X")
+def quote(price, airline="Emirates", out="2027-04-15", back="2027-05-05", dest="JFK"):
+    return Quote(out, back, dest, airline, price, "EK509 + EK203", 1, 1195, "EK204 + EK506", 1, 1045,
+                 "https://www.google.com/travel/flights?tfs=X")
+
+
+def solution(price, carriers=("Emirates",), out="2027-04-15", back="2027-05-05", dest="JFK",
+             out_flights=("EK501", "EK201"), back_flights=("EK204", "EK506"), cabins=None, duration=1170):
+    """A minimal ITA Matrix solution, shaped like the real API response."""
+    def sl(orig, dst, day, flights, minutes, cab):
+        return {"origin": {"code": orig}, "destination": {"code": dst}, "departure": f"{day}T04:25+05:30",
+                "flights": list(flights), "cabins": cab or ["BUSINESS"] * len(flights), "duration": minutes}
+    cab_out, cab_back = cabins or (None, None)
+    return {"id": "x", "displayTotal": f"INR{price}", "itinerary": {
+        "carriers": [{"code": c[:2].upper(), "shortName": c} for c in carriers],
+        "slices": [sl("BOM", dest, out, out_flights, duration, cab_out),
+                   sl(dest, "BOM", back, back_flights, 1045, cab_back)]}}
 
 
 class DealRules(unittest.TestCase):
@@ -76,60 +89,58 @@ class DealRules(unittest.TestCase):
 
 
 class Search(unittest.TestCase):
-    def flight(self, cabin=SeatType.BUSINESS, airline=Airline.EK, day="2027-04-15", stops=1, **kw):
-        dt = datetime.fromisoformat(day + "T04:00")
-        if stops == 0:
-            legs = [FlightLeg(airline=airline, flight_number="201", departure_airport=Airport.BOM,
-                              arrival_airport=Airport.JFK, departure_datetime=dt,
-                              arrival_datetime=dt + timedelta(hours=16), duration=960, cabin=cabin)]
-        else:
-            hubs = [Airport.DXB, Airport.DOH][: stops]
-            points = [Airport.BOM, *hubs, Airport.JFK]
-            legs = [FlightLeg(airline=airline, flight_number=str(500 + i), departure_airport=a,
-                              arrival_airport=b, departure_datetime=dt + timedelta(hours=6 * i),
-                              arrival_datetime=dt + timedelta(hours=6 * i + 4), duration=240, cabin=cabin)
-                    for i, (a, b) in enumerate(zip(points, points[1:]))]
-        return FlightResult(legs=legs, duration=1200, stops=stops, currency="INR",
-                            primary_airline_name=airline.value, **kw)
+    OUT, BACK = "2027-04-15", "2027-05-05"
 
-    def test_business_filter(self):
-        day = "2027-04-15"
-        self.assertTrue(fares.is_verified_business(self.flight(price=640000), day))
-        self.assertTrue(fares.is_verified_business(self.flight(stops=0, price=900000), day))
-        self.assertFalse(fares.is_verified_business(self.flight(stops=2, price=500000), day))  # 2 stops
-        self.assertFalse(fares.is_verified_business(self.flight(price=640000), "2027-04-16"))
-        self.assertFalse(fares.is_verified_business(self.flight(), day))  # no price
-        for bad in (SeatType.ECONOMY, SeatType.PREMIUM_ECONOMY, None):
-            self.assertFalse(fares.is_verified_business(self.flight(bad, price=1), day))
-        self.assertFalse(fares.is_verified_business(self.flight(price=640000, self_transfer=True), day))
-        too_long = self.flight(price=600000)
-        too_long.duration = 40 * 60
-        self.assertFalse(fares.is_verified_business(too_long, day))
+    def q(self, **kw):
+        return fares.to_quote(solution(800000, **kw), self.OUT, self.BACK, "link")
 
-    def test_round_trip_query(self):
-        f = fares._filters("2027-04-15", "2027-05-04")
-        self.assertEqual(f.trip_type.name, "ROUND_TRIP")
-        self.assertEqual(f.passenger_info.adults, config.ADULTS)
-        self.assertEqual(f.stops.name, "ONE_STOP_OR_FEWER")
-        self.assertEqual([s.travel_date for s in f.flight_segments], ["2027-04-15", "2027-05-04"])
-        self.assertIn("google.com/travel/flights?tfs=", fares.search_link("2027-04-15", "2027-05-04"))
+    def test_clean_business_round_trip_kept(self):
+        q = self.q()
+        self.assertEqual((q.price, q.airline, q.dest, q.flights, q.ret_flights, q.stops, q.ret_stops),
+                         (800000, "Emirates", "JFK", "EK501 + EK201", "EK204 + EK506", 1, 1))
+        self.assertEqual(self.q(out_flights=("AI119",), back_flights=("AI116",)).stops, 0)  # non-stop
+
+    def test_rejected_trips(self):
+        self.assertIsNone(self.q(out_flights=("EK1", "EK2", "EK3")))                      # 2 stops out
+        self.assertIsNone(self.q(back_flights=("EK1", "EK2", "EK3")))                     # 2 stops back
+        self.assertIsNone(self.q(cabins=(["BUSINESS", "COACH"], None)))                   # economy leg
+        self.assertIsNone(self.q(out="2027-04-16"))                                       # wrong date
+        self.assertIsNone(self.q(dest="LGA"))                                             # other airport
+        self.assertIsNone(self.q(duration=40 * 60))                                       # too long
+        self.assertIsNone(fares.to_quote({"displayTotal": "USD1"}, self.OUT, self.BACK, "l"))
+
+    def test_mixed_carriers_named_together(self):
+        self.assertEqual(self.q(carriers=("British Airways", "Lufthansa")).airline, "British Airways + Lufthansa")
 
     def test_cheapest_per_airline_kept(self):
-        rows = [self.flight(price=700000), self.flight(price=640000),
-                self.flight(airline=Airline.QR, price=800000)]
-        with patch("fli.search.SearchFlights._fetch_flights", return_value=rows):
-            got = {q.airline: q for q in fares.search_pair("2027-04-15", "2027-05-04")}
-        self.assertEqual(got["Emirates"].price, 640000)
-        self.assertEqual(got["Emirates"].return_date, "2027-05-04")
-        self.assertEqual(got["Qatar Airways"].flights, "QR500 + QR501")
+        rows = [solution(900000), solution(815574), solution(1100000, carriers=("Etihad",)),
+                solution(700000, carriers=("Etihad",), cabins=(["BUSINESS", "COACH"], None))]
+        with patch("matrix.search_round_trip", return_value=rows), patch("fares.search_link", return_value="L"):
+            got = {q.airline: q.price for q in fares.search_pair(self.OUT, self.BACK)}
+        self.assertEqual(got, {"Emirates": 815574, "Etihad": 1100000})  # mixed-cabin Etihad dropped
 
-    def test_pairs_cover_every_date_and_trip_length(self):
-        pairs = fares.travel_pairs(datetime(2026, 12, 19).date())
-        self.assertEqual(len(pairs), 153 * len(config.RETURN_GAPS))
-        self.assertEqual(pairs[:3], [("2027-03-01", "2027-03-19"), ("2027-03-01", "2027-03-20"),
-                                     ("2027-03-01", "2027-03-21")])
-        self.assertEqual(pairs[-1], ("2027-07-31", "2027-08-20"))
+    def test_price_parsing(self):
+        self.assertEqual(matrix.price_inr("INR815574"), 815574)
+        self.assertIsNone(matrix.price_inr("USD100"))
+
+    def test_round_trip_link(self):
+        self.assertIn("google.com/travel/flights?tfs=", fares.search_link(self.OUT, self.BACK))
+
+    def test_pairs_and_rotation(self):
+        pairs = fares.travel_pairs(datetime(2026, 12, 20).date())
+        self.assertEqual(len(pairs), 153)  # one 20-day trip per departure date
+        self.assertEqual((pairs[0], pairs[-1]), (("2027-03-01", "2027-03-21"), ("2027-07-31", "2027-08-20")))
         self.assertEqual(fares.travel_pairs(datetime(2027, 8, 1).date()), [])
+        checked = {p: f"2026-12-20T0{i % 9}:00" for i, p in enumerate(pairs[:150])}
+        picked = fares.pick_pairs(pairs, checked, 5)
+        self.assertEqual(picked[:3], pairs[150:153])  # never-checked pairs first
+        self.assertEqual(len(picked), 5)
+        # three runs of 52 cover all 153 pairs
+        seen, checked = set(), {}
+        for run in range(3):
+            for p in fares.pick_pairs(pairs, checked, 52):
+                seen.add(p); checked[p] = f"2026-12-20T1{run}:00"
+        self.assertEqual(len(seen), 153)
 
     def test_sweep_gives_up_when_connection_is_down(self):
         calls = []
@@ -138,21 +149,22 @@ class Search(unittest.TestCase):
             calls.append(out)
             raise ConnectionError("offline")
 
-        pairs = fares.travel_pairs(datetime(2026, 12, 19).date())
+        pairs = fares.travel_pairs(datetime(2026, 12, 20).date())
         with patch("fares.search_pair", side_effect=down), patch("fares.config.SEARCH_WORKERS", 1):
             quotes, failed = fares.sweep(pairs)
         self.assertEqual((quotes, len(failed)), ([], len(pairs)))
         self.assertEqual(len(calls), fares.GIVE_UP_AFTER)  # the rest were skipped, not attempted
+        self.assertEqual(fares.last_errors, ["ConnectionError: offline"])
 
 
 class Storage(unittest.TestCase):
     def test_history_is_keyed_by_both_dates(self):
         book = store.HistoryBook({"latest": [
-            {"depart_date": "2027-04-15", "return_date": "2027-05-04", "dest": "JFK", "airline": "Emirates",
+            {"depart_date": "2027-04-15", "return_date": "2027-05-05", "dest": "JFK", "airline": "Emirates",
              "price": 700000, "last_seen": "2027-01-10T05:30:00+00:00", "last_deal_price": None}],
             "exact": [], "month": []})
         self.assertEqual(book.get(quote(1)).prev_price, 700000)
-        self.assertIsNone(book.get(quote(1, back="2027-05-03")).prev_price)  # other trip length
+        self.assertIsNone(book.get(quote(1, back="2027-05-04")).prev_price)  # other trip length
 
     def test_supabase_post_retries_network_errors(self):
         ok = httpx.Response(200, json={}, request=httpx.Request("POST", "https://x/rpc"))
@@ -179,10 +191,10 @@ class FullRun(unittest.TestCase):
 
         def load():
             return store.HistoryBook({"latest": db["latest"], "exact": [{
-                "depart_date": "2027-04-15", "return_date": "2027-05-04", "dest": "JFK",
+                "depart_date": "2027-04-15", "return_date": "2027-05-05", "dest": "JFK",
                 "airline": "Emirates", "median": 800000, "samples": 6}], "month": []})
 
-        def save(quotes, deal_state, new_deals, run):
+        def save(quotes, deal_state, new_deals, run, checked=()):
             db["state"] = deal_state
             db["latest"] = [dict(depart_date=q.depart_date, return_date=q.return_date, dest=q.dest,
                                  airline=q.airline, price=q.price, last_seen=NOW.isoformat(),
@@ -203,7 +215,7 @@ class FullRun(unittest.TestCase):
             self.assertEqual((db["run"]["deals"], db["run"]["new_deals"]), (1, 0))  # not repeated
 
     def test_mostly_failed_sweep_exits_non_zero(self):
-        with patch("fares.sweep", return_value=([], ["2027-03-01→2027-03-19"])), \
+        with patch("fares.sweep", return_value=([], [("2027-03-01", "2027-03-21")])), \
              patch("store.load_history", return_value=store.HistoryBook()), \
              patch("store.save") as save:
             self.assertEqual(main.run(), 1)
