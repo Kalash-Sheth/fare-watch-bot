@@ -100,4 +100,11 @@ if __name__ == "__main__":
     parser.add_argument("--dry-run", action="store_true", help="search only, save nothing")
     parser.add_argument("--searches", type=int, help="only run the first N date pairs (testing)")
     args = parser.parse_args()
-    sys.exit(run(dry_run=args.dry_run, max_searches=args.searches))
+    try:
+        sys.exit(run(dry_run=args.dry_run, max_searches=args.searches))
+    except Exception as exc:
+        if os.getenv("GITHUB_ACTIONS"):
+            # Show the reason on the run's summary page (error text only, never keys).
+            message = f"{type(exc).__name__}: {exc}".replace("\n", " ")[:900]
+            print(f"::error title=Fare check failed::{message}")
+        raise

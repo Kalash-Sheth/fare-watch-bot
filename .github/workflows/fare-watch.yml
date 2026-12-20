@@ -47,6 +47,26 @@ jobs:
           python-version: '3.12'
           cache: pip
       - run: pip install -r requirements.txt
+      - name: Check the Supabase secrets are set
+        # Prints only whether each secret exists and its shape, never its value.
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          problems=""
+          [ -n "$SUPABASE_URL" ] || problems="$problems SUPABASE_URL is missing."
+          [ -n "$SUPABASE_SECRET_KEY" ] || problems="$problems SUPABASE_SECRET_KEY is missing."
+          if [ -n "$SUPABASE_URL" ] && ! printf '%s' "$SUPABASE_URL" | grep -Eq '^https://[a-z0-9]+\.supabase\.co/?$'; then
+            problems="$problems SUPABASE_URL should look like https://abcd.supabase.co (no quotes, spaces or /rest/v1)."
+          fi
+          if [ -n "$SUPABASE_SECRET_KEY" ] && ! printf '%s' "$SUPABASE_SECRET_KEY" | grep -Eq '^(sb_secret_|eyJ)[^[:space:]]+$'; then
+            problems="$problems SUPABASE_SECRET_KEY should start with sb_secret_ and have no quotes or spaces."
+          fi
+          if [ -n "$problems" ]; then
+            echo "::error title=Supabase secrets::$problems Add them under Settings > Secrets and variables > Actions > Secrets > Repository secrets (not Environment secrets)."
+            exit 1
+          fi
+          echo "Both secrets are present and look right."
       - name: Check fares
         run: python main.py
         env:
