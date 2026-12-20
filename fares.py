@@ -17,6 +17,7 @@ import config
 warnings.filterwarnings("ignore", category=FutureWarning, module="fli")
 log = logging.getLogger(__name__)
 GIVE_UP_AFTER = 8  # consecutive failed searches before the rest of the sweep is skipped
+last_errors: list[str] = []  # distinct error messages from the most recent sweep (for the run log)
 
 
 @dataclass
@@ -134,7 +135,7 @@ def sweep(pairs: list[tuple[str, str]]) -> tuple[list[Quote], list[str]]:
                 streak["fails"] += 1
             return pair, [], f"{type(exc).__name__}: {exc}"
 
-    quotes, failed, skipped = [], [], 0
+    quotes, failed, errors, skipped = [], [], [], 0
     with ThreadPoolExecutor(max_workers=config.SEARCH_WORKERS) as pool:
         for pair, pair_quotes, error in pool.map(one, pairs):
             if error:
@@ -142,8 +143,10 @@ def sweep(pairs: list[tuple[str, str]]) -> tuple[list[Quote], list[str]]:
                 if error.startswith("skipped"):
                     skipped += 1
                 else:
+                    errors.append(error[:300])
                     log.warning("%s → %s failed: %s", pair[0], pair[1], error[:200])
             quotes.extend(pair_quotes)
     if skipped:
         log.error("Gave up after %d failures in a row; skipped %d searches.", GIVE_UP_AFTER, skipped)
+    last_errors[:] = list(dict.fromkeys(errors))[:3]
     return quotes, failed

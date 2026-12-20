@@ -61,9 +61,13 @@ def run(dry_run: bool = False, max_searches: int | None = None) -> int:
         deal_state[key] = (key in deal_keys, deals.next_deal_price(
             q.price, history.get(q), is_deal=key in deal_keys, recorded=key in new_keys))
 
+    note = None
+    if failed:
+        note = f"{len(failed)} searches failed. First errors: " + " | ".join(fares.last_errors or ["unknown"])
+        if os.getenv("GITHUB_ACTIONS"):
+            print(f"::warning title=Searches failed::{note[:900]}")
     summary = dict(seconds=seconds, searches=len(pairs), searches_failed=len(failed),
-                   fares_found=len(quotes), deals=len(found), new_deals=len(new_deals),
-                   note=("failed: " + ", ".join(failed[:20])) if failed else None)
+                   fares_found=len(quotes), deals=len(found), new_deals=len(new_deals), note=note)
     print(summary)
     for d in new_deals[:10]:
         q = d.quote
