@@ -7,5 +7,5 @@ window.FARE_WATCH_CONFIG = {
   publishableKey: "sb_publishable_eNAMmd3M3LZcQWlFkr2r8A_xkM5pbKL",   // e.g. "sb_publishable_xxxxxxxxxxxx"
   ownerName: "Vinay",
   travellers: 2,        // must match ADULTS in the bot (prices are totals for this many people)
-  tripDays: "18–20",    // must match RETURN_GAPS in the bot
+  tripDays: "20",       // must match the bot's trip length (return this many days after leaving)
 };
