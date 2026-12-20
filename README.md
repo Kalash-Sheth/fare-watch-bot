@@ -68,7 +68,7 @@ All prices are the **round-trip total for both travellers**, in INR. The dashboa
    git push -u origin main
    ```
    - **Settings → Secrets and variables → Actions:**
-     - Secrets: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`
+     - Secrets: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`. Put them in an environment named `fare_bot` (Settings → Environments), which the workflow uses.
    - **Settings → Pages:** set Branch `main`, folder `/docs`. The dashboard goes live at `https://YOUR_NAME.github.io/fare-watch-bot/`. Share that link with Vinay.
    - **Actions → Fare watch → Run workflow** starts the first check.
 

@@ -33,6 +33,8 @@ jobs:
   watch:
     # Runs by default. To pause, add the repository variable WATCH_ENABLED = no.
     if: github.event_name != 'push' && vars.WATCH_ENABLED != 'no'
+    # The Supabase secrets live in the "fare_bot" environment (Settings > Environments).
+    environment: fare_bot
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
