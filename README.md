@@ -69,11 +69,10 @@ All prices are the **round-trip total for both travellers**, in INR. The dashboa
    ```
    - **Settings → Secrets and variables → Actions:**
      - Secrets: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`
-     - Variables: `WATCH_ENABLED` = `yes`
    - **Settings → Pages:** set Branch `main`, folder `/docs`. The dashboard goes live at `https://YOUR_NAME.github.io/fare-watch-bot/`. Share that link with Vinay.
    - **Actions → Fare watch → Run workflow** starts the first check.
 
-To pause the bot, set `WATCH_ENABLED` to `no`. After July 2027, disable the workflow.
+The bot runs as soon as the secrets are in place. To pause it, add the repository variable `WATCH_ENABLED` = `no` (Settings → Secrets and variables → Actions → **Variables** tab). After July 2027, disable the workflow.
 
 **Changing the trip** (optional GitHub Variables, or `.env` locally): `ADULTS`, `RETURN_GAPS` (e.g. `14,15,16`), `MAX_STOPS` (`0` = non-stop only), `TARGET_INR`, `DEAL_PCT`, `DROP_MIN_INR`. If you change `ADULTS` or `RETURN_GAPS`, also update `travellers` / `tripDays` in `docs/config.js`.
 

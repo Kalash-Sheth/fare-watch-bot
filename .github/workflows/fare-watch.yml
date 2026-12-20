@@ -31,8 +31,8 @@ jobs:
       - run: python -m unittest -v
 
   watch:
-    # Switch on by setting the repository variable WATCH_ENABLED to "yes".
-    if: github.event_name != 'push' && vars.WATCH_ENABLED == 'yes'
+    # Runs by default. To pause, add the repository variable WATCH_ENABLED = no.
+    if: github.event_name != 'push' && vars.WATCH_ENABLED != 'no'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
