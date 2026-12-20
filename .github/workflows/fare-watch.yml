@@ -29,6 +29,9 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: python -m unittest -v
+      - name: Diagnose Google access (temporary)
+        continue-on-error: true
+        run: python tools/diagnose.py
 
   watch:
     # Runs by default. To pause, add the repository variable WATCH_ENABLED = no.
