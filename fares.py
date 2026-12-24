@@ -76,9 +76,11 @@ def search_link(out: str, back: str) -> str:
 def serpent_quote(flight: dict, out: str, dest: str, back: str, link: str) -> Quote | None:
     """A Serpent (Google Flights) itinerary as a Quote, or None if it isn't one we want.
 
-    The price shown next to each outbound flight in a Google Flights round-trip search is the
-    round-trip total for all passengers. Rows without a price (Serpent: "more often in India")
-    are skipped. Business class and the stop limit are applied by Google's own filters.
+    Serpent's price is the round-trip fare for all passengers as the per-person fare times the
+    number of adults (checked against Google Flights: 2 x the 1-adult price, exactly). When only
+    one seat is left at that fare, Google's real price for 2 seats is a little higher.
+    Rows without a price (Serpent: "more often in India") are skipped. Business class and the
+    stop limit are applied by Google's own filters.
     """
     price, segs = flight.get("price"), flight.get("segments") or []
     if not price or not segs:

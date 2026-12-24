@@ -45,7 +45,13 @@ def search_round_trip(api_key: str, origin: str, destination: str, out: str, bac
         if r.status_code == 429 or r.status_code >= 500:  # rate limit or their outage: wait and retry
             if attempt == retries - 1:
                 raise SerpentError(f"HTTP {r.status_code}: {r.text[:200]}")
-            time.sleep(15 * (attempt + 1))
+            wait = 15 * (attempt + 1)
+            if r.status_code == 429:  # Serpent says how long to wait ("retryAfter": 60)
+                try:
+                    wait = max(wait, int(r.json().get("retryAfter") or 60))
+                except (ValueError, AttributeError):
+                    wait = max(wait, 60)
+            time.sleep(wait)
             continue
         if r.is_error:
             raise SerpentError(f"HTTP {r.status_code}: {r.text[:300]}")

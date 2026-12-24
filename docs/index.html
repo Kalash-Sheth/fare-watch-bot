@@ -1246,7 +1246,7 @@ function sectionHow() {
 function renderFooter() {
   $("#footer").replaceChildren(
     el("div", { text: `Live from the bot's database · updated ${fmtTime(state.data.generated_at)} · refreshes every 5 minutes` }),
-    el("div", { text: `Round-trip business class for ${PAX} adults, in Indian rupees. Prices from ${sourceName()}; fares change fast, so always confirm on Google Flights.` }));
+    el("div", { text: `Round-trip business class for ${PAX} adults, in Indian rupees. Prices from ${sourceName()} are ${PAX} × the one-person fare; when few seats are left, Google's price for ${PAX} seats can be slightly higher. Fares change fast, so always confirm on Google Flights.` }));
 }
 
 /* ---------- charts ---------- */
