@@ -1,9 +1,12 @@
-"""Round-trip business-class fares from ITA Matrix (Google's fare engine), searched in rotation.
+"""Round-trip business-class fares, searched in rotation (dates checked longest ago first).
 
-Google Flights does not answer cloud servers, but ITA Matrix does, so this runs on GitHub
-Actions. One Matrix search (~30 s) prices every round trip for one (departure, return) pair,
-with both directions' flights. Each run searches the pairs checked longest ago, so every pair
-is refreshed every few runs. For each pair, airport and airline the cheapest verified trip is kept.
+Two sources (config.SOURCE):
+  serpent  Google Flights prices through Serpent API (paid, one call per date pair per airport).
+           Used whenever SERPENT_API_KEY is set. Gives the outbound flights; return flights are
+           picked on Google Flights.
+  matrix   ITA Matrix, Google's fare engine (free, ~30 s per date pair, both directions' flights,
+           but it misses some airlines and its prices can differ from Google Flights).
+For each date pair, airport and airline only the cheapest verified trip is kept.
 """
 import logging
 import threading
@@ -13,10 +16,13 @@ from datetime import date, timedelta
 
 import config
 import matrix
+import serpent
 
 log = logging.getLogger(__name__)
 GIVE_UP_AFTER = 8  # consecutive failed searches before the rest of the run is skipped
 last_errors: list[str] = []  # distinct error messages from the most recent sweep (for the run log)
+api_calls = 0                # paid API calls made in this process (Serpent)
+_calls_lock = threading.Lock()
 
 
 @dataclass
@@ -29,9 +35,9 @@ class Quote:
     flights: str           # outbound flights, "EK501 + EK201"
     stops: int             # outbound stops
     duration_min: int      # outbound minutes
-    ret_flights: str       # return flights, "EK204 + EK506"
-    ret_stops: int
-    ret_duration_min: int
+    ret_flights: str | None  # return flights, "EK204 + EK506" (ITA Matrix only)
+    ret_stops: int | None
+    ret_duration_min: int | None
     link: str              # Google Flights results for exactly this trip (dates, adults, cabin)
 
 
@@ -98,12 +104,57 @@ def to_quote(solution: dict, out: str, back: str, link: str) -> Quote | None:
         ret_duration_min=ret.get("duration", 0), link=link)
 
 
+def serpent_quote(flight: dict, out: str, dest: str, back: str, link: str) -> Quote | None:
+    """A Serpent (Google Flights) itinerary as a Quote, or None if it isn't one we want.
+
+    The price shown next to each outbound flight in a Google Flights round-trip search is the
+    round-trip total for all passengers. Rows without a price (Serpent: "more often in India")
+    are skipped. Business class and the stop limit are applied by Google's own filters.
+    """
+    price, segs = flight.get("price"), flight.get("segments") or []
+    if not price or not segs:
+        return None
+    stops = flight.get("stops", len(segs) - 1)
+    if stops > config.MAX_STOPS or len(segs) - 1 > config.MAX_STOPS:
+        return None
+    if (segs[0].get("departure_airport") or {}).get("id") != config.ORIGIN \
+            or (segs[-1].get("arrival_airport") or {}).get("id") != dest \
+            or str(segs[0].get("departure_time", ""))[:10] != out:
+        return None
+    minutes = flight.get("total_duration") or sum(s.get("duration") or 0 for s in segs)
+    if config.MAX_DURATION_HOURS and minutes > config.MAX_DURATION_HOURS * 60:
+        return None
+    names = list(dict.fromkeys(flight.get("airlines") or [s.get("airline") for s in segs if s.get("airline")]))
+    return Quote(
+        depart_date=out, return_date=back, dest=dest, airline=" + ".join(names) or "Unknown",
+        price=round(float(price)), flights=" + ".join(str(s.get("flight_number", "")).replace(" ", "") for s in segs),
+        stops=stops, duration_min=minutes, ret_flights=None, ret_stops=None, ret_duration_min=None, link=link)
+
+
+def _search_serpent(out: str, back: str, link: str) -> list[Quote]:
+    global api_calls
+    quotes = []
+    for dest in config.DESTINATIONS:  # Serpent takes one arrival airport per call
+        with _calls_lock:
+            api_calls += 1
+        flights = serpent.search_round_trip(config.SERPENT_API_KEY, config.ORIGIN, dest, out, back,
+                                            adults=config.ADULTS, max_stops=config.MAX_STOPS)
+        quotes += [q for f in flights if (q := serpent_quote(f, out, dest, back, link))]
+    return quotes
+
+
 def search_pair(out: str, back: str) -> list[Quote]:
     """Cheapest verified round trip per (airport, airline) for one departure/return pair."""
+    link = search_link(out, back)
+    if config.SOURCE == "serpent":
+        best: dict[tuple[str, str], Quote] = {}
+        for q in _search_serpent(out, back, link):
+            if (q.dest, q.airline) not in best or q.price < best[(q.dest, q.airline)].price:
+                best[(q.dest, q.airline)] = q
+        return list(best.values())
     solutions = matrix.search_round_trip(
         config.ORIGIN, list(config.DESTINATIONS), out, back, adults=config.ADULTS,
         max_stops=config.MAX_STOPS)
-    link = search_link(out, back)
     best: dict[tuple[str, str], Quote] = {}
     for s in solutions:
         q = to_quote(s, out, back, link)
@@ -130,6 +181,10 @@ def sweep(pairs: list[Pair]) -> tuple[list[Quote], list[Pair]]:
             with lock:
                 streak["fails"] = 0
             return pair, quotes, None
+        except serpent.SerpentAuthError as exc:  # bad key or no credit: stop the whole run
+            with lock:
+                streak["fails"] = GIVE_UP_AFTER
+            return pair, [], f"SerpentAuthError (check the API key and credit): {exc}"
         except Exception as exc:  # one bad search must not stop the sweep
             with lock:
                 streak["fails"] += 1

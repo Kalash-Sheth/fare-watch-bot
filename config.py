@@ -19,7 +19,7 @@ def _float(name: str, default: float) -> float:
 
 # --- Trip ---------------------------------------------------------------------
 ORIGIN = "BOM"
-DESTINATIONS = ("JFK", "EWR")
+DESTINATIONS = tuple(x.strip().upper() for x in (os.getenv("DESTINATIONS") or "JFK,EWR").split(",") if x.strip())
 # Departure window. Each departure date is searched with every return gap below.
 TRAVEL_START = date.fromisoformat(os.getenv("TRAVEL_START") or "2027-03-01")
 TRAVEL_END = date.fromisoformat(os.getenv("TRAVEL_END") or "2027-07-31")
@@ -30,12 +30,27 @@ ADULTS = _int("ADULTS", 2)
 MAX_STOPS = _int("MAX_STOPS", 1)
 TIMEZONE = "Asia/Kolkata"
 
-# --- Search (ITA Matrix, ~30 s per search) ------------------------------------
-# Date pairs searched per run, oldest-checked first. 52 of 153 pairs per 30-minute run
-# refreshes every pair about every 1.5 hours.
+# --- Fare source ----------------------------------------------------------------
+# serpent = Google Flights via Serpent API (paid, needs SERPENT_API_KEY); matrix = ITA Matrix (free).
+# auto (default) uses Serpent when a key is set, otherwise ITA Matrix.
+SERPENT_API_KEY = os.getenv("SERPENT_API_KEY", "").strip()
+_choice = (os.getenv("FARE_SOURCE") or "auto").strip().lower()
+SOURCE = _choice if _choice in ("serpent", "matrix") else ("serpent" if SERPENT_API_KEY else "matrix")
+
+# --- How much to search -------------------------------------------------------
+# Date pairs searched per run, oldest-checked first. With runs every 30 minutes, 52 of the
+# 153 pairs per run refreshes every pair about every 1.5 hours.
 SEARCHES_PER_RUN = _int("SEARCHES_PER_RUN", 52)
-# Searches running at the same time (kept low to be polite to ITA Matrix).
-SEARCH_WORKERS = _int("SEARCH_WORKERS", 4)
+RUNS_PER_DAY = _int("RUNS_PER_DAY", 48)
+# Spending cap for the paid source: Serpent calls per day (one call = one date pair x one
+# airport). At $0.60 per 1,000 calls:
+#   1,300/day = ~Rs 2,000/month: both airports, every date about every 5.5 h (default)
+#   1,300/day with DESTINATIONS=JFK: every date about every 2.8 h
+#   4,900/day = ~Rs 7,500/month: both airports, every date every 1.5 h
+# The bot always refreshes the dates checked longest ago first.
+DAILY_CALL_LIMIT = _int("DAILY_CALL_LIMIT", 1300)
+# Searches running at the same time.
+SEARCH_WORKERS = _int("SEARCH_WORKERS", 3 if SOURCE == "serpent" else 4)
 # Ignore outbound journeys longer than this door-to-door (0 = keep everything).
 MAX_DURATION_HOURS = _int("MAX_DURATION_HOURS", 30)
 

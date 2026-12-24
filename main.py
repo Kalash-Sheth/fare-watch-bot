@@ -36,7 +36,26 @@ def run(dry_run: bool = False, max_searches: int | None = None) -> int:
         print("Dry run without Supabase: no price history, so only TARGET_INR deals can show.")
     else:
         history = store.load_history()
-    pairs = fares.pick_pairs(all_pairs, history.checked, max_searches or config.SEARCHES_PER_RUN)
+    print(f"Fare source: {config.SOURCE}")
+
+    # Prices from different sources must not be compared (it would look like drops or rises),
+    # so switching source starts the price history afresh.
+    if not dry_run and history.last_source and history.last_source != config.SOURCE:
+        print(f"Fare source changed from {history.last_source} to {config.SOURCE}: clearing old prices.")
+        store.reset_fares()
+        history = store.HistoryBook({"calls_today": history.calls_today})
+
+    limit = max_searches or config.SEARCHES_PER_RUN
+    if config.SOURCE == "serpent":
+        # Spending cap: share the daily allowance across the day's runs.
+        per_airport = len(config.DESTINATIONS)
+        per_run = -(-config.DAILY_CALL_LIMIT // config.RUNS_PER_DAY)  # ceiling
+        left_today = config.DAILY_CALL_LIMIT - history.calls_today
+        limit = min(limit, max(0, min(per_run, left_today)) // per_airport)
+        if limit == 0:
+            print(f"Daily cap reached ({history.calls_today} of {config.DAILY_CALL_LIMIT} calls today). Skipping.")
+            return 0
+    pairs = fares.pick_pairs(all_pairs, history.checked, limit)
 
     started = time.time()
     quotes, failed = fares.sweep(pairs)
@@ -69,7 +88,8 @@ def run(dry_run: bool = False, max_searches: int | None = None) -> int:
         if os.getenv("GITHUB_ACTIONS"):
             print(f"::warning title=Searches failed::{note[:900]}")
     summary = dict(seconds=seconds, searches=len(pairs), searches_failed=len(failed),
-                   fares_found=len(quotes), deals=len(found), new_deals=len(new_deals), note=note)
+                   fares_found=len(quotes), deals=len(found), new_deals=len(new_deals), note=note,
+                   source=config.SOURCE, api_calls=fares.api_calls)
     print(summary)
     for d in new_deals[:10]:
         q = d.quote

@@ -907,6 +907,18 @@ function botState(runs) {
   if (mins <= LATE_MIN) return { kind: "late", label: "Bot is late" };
   return { kind: "down", label: "Bot stopped" };
 }
+/* Where prices come from and how often each date is refreshed, read from the latest run. */
+function sourceName() {
+  const r = (state.data.runs || [])[0];
+  return r && r.source === "serpent" ? "Google Flights (via Serpent API)" : "ITA Matrix (Google's fare engine)";
+}
+function refreshText() {
+  const r = (state.data.runs || [])[0];
+  const dates = new Set((state.all || []).map(f => f.date)).size || 153;
+  if (!r || !r.searches) return "Re-checked regularly";
+  const hours = Math.max(0.5, Math.round(dates / r.searches * 0.5 * 2) / 2);
+  return `Every date re-checked about every ${hours % 1 ? hours.toFixed(1) : hours} h`;
+}
 function sectionBot() {
   const runs = state.data.runs || [];
   const last = runs[0], now = Date.now();
@@ -922,11 +934,11 @@ function sectionBot() {
       el("span", { class: "state" }, el("span", { class: "dot", "aria-hidden": "true" }), el("span", { class: "sr", text: sym }), label),
       el("span", { class: "facts" },
         el("span", { text: last ? `Last check ${ago(last.ran_at)}` : "Waiting for the first check" }),
-        el("span", { text: "Every date re-checked about every 1.5 h" }),
+        el("span", { text: refreshText() }),
         last ? el("span", { text: `${nf((last.searches || 0) - (last.searches_failed || 0))} of ${nf(last.searches)} searches OK` }) : null),
       el("span", { class: "more" }, "Activity", chev())),
     el("div", { class: "bot-body" },
-      el("p", { class: "muted", style: "font-size:13.5px", text: "The bot runs every 30 minutes. Each run checks a slice of the departure dates on ITA Matrix (Google's fare engine), so every date gets a fresh price roughly every 1.5 hours." }),
+      el("p", { class: "muted", style: "font-size:13.5px", text: `The bot runs every 30 minutes. Each run checks a slice of the departure dates on ${sourceName()}, starting with the dates checked longest ago. ${refreshText()}.` }),
       el("div", { class: "kpis" },
         kpi("Checks in 24 h", "The bot should run about 48 times a day. GitHub sometimes starts a run a few minutes late or skips one.", `${day.length} / 48`),
         kpi("Fully successful", "Runs where most searches worked and fares were saved.", day.length ? pct(ok.length, day.length) : "—"),
@@ -1226,7 +1238,7 @@ function sectionHow() {
   return el("section", { class: "card", "aria-labelledby": "howT" },
     el("div", { class: "head" }, el("h2", { id: "howT", text: "How it works" })),
     el("div", { class: "steps" },
-      step(1, "Checks prices all day", `Every 30 minutes the bot asks ITA Matrix (Google's fare engine) about a slice of departure dates, so each day from 1 March to 31 July 2027 gets a fresh price about every 1.5 hours.`),
+      step(1, "Checks prices all day", `Every 30 minutes the bot asks ${sourceName()} about a slice of departure dates from 1 March to 31 July 2027, oldest-checked first. ${refreshText()}.`),
       step(2, "Keeps only trips you'd take", `Business class for ${PAX} adults, at most 1 stop each way, flying back exactly ${TRIP_DAYS} days later. For each date, airport and airline only the cheapest option is kept.`),
       step(3, "Learns what's normal", `Each trip's price is saved daily. The usual price is the middle of the last 14 days (once there are ${MIN_MEDIAN_DAYS}+ days), and anything well below it is flagged as a deal.`),
       step(4, "You book on Google Flights", `Book opens Google Flights with the dates, ${PAX} adults and business class filled in. Pick the airline there and check the final price before paying.`)));
@@ -1234,7 +1246,7 @@ function sectionHow() {
 function renderFooter() {
   $("#footer").replaceChildren(
     el("div", { text: `Live from the bot's database · updated ${fmtTime(state.data.generated_at)} · refreshes every 5 minutes` }),
-    el("div", { text: `Round-trip business class for ${PAX} adults, in Indian rupees. Prices from ITA Matrix; fares change fast, so always confirm on Google Flights.` }));
+    el("div", { text: `Round-trip business class for ${PAX} adults, in Indian rupees. Prices from ${sourceName()}; fares change fast, so always confirm on Google Flights.` }));
 }
 
 /* ---------- charts ---------- */

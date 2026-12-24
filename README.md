@@ -12,14 +12,32 @@ Cost: ₹0. It runs on GitHub Actions (free for public repos) and the Supabase f
 
 Deals are saved to the `fare_deals` table with `notified = false`, ready for the Telegram alerts planned next.
 
+## Fare sources
+
+| Source | When it's used | Prices | Cost |
+|---|---|---|---|
+| **Serpent API** (Google Flights) | when the `SERPENT_API_KEY` secret is set | real Google Flights prices, every airline Google shows; return flights are chosen on Google Flights | ~$0.60 per 1,000 calls; one call per date per airport |
+| **ITA Matrix** (Google's fare engine) | when no key is set | can differ from Google Flights and misses some airlines; includes return flight numbers | free |
+
+**Spending cap:** `DAILY_CALL_LIMIT` (default **1,300 calls a day ≈ ₹2,000 a month**) is shared across the day's 48 runs, and the dates checked longest ago are always searched first. What a budget buys for all 153 dates:
+
+| `DAILY_CALL_LIMIT` | `DESTINATIONS` | Every date refreshed | ≈ per month |
+|---|---|---|---|
+| 1300 (default) | JFK,EWR | every ~5.5 h | ₹2,000 |
+| 1300 | JFK | every ~2.8 h | ₹2,000 |
+| 2450 | JFK | every 1.5 h | ₹3,750 |
+| 4900 | JFK,EWR | every 1.5 h | ₹7,500 |
+
+When the source changes, the bot clears the old prices once (prices from different sources must not be compared), keeping the run log.
+
 ## How it works
 
 ```
 GitHub Actions (every 30 min)
   └─ main.py
-       1. fares.py   picks the 52 date pairs checked longest ago (of 153) and searches them
-                     on ITA Matrix (matrix.py, ~30 s each, 4 at a time, ~10 min per run);
-                     keeps the cheapest verified trip per dates × airport × airline
+       1. fares.py   picks the date pairs checked longest ago (of 153), as many as the
+                     spending cap allows, and searches them on Serpent (serpent.py) or
+                     ITA Matrix (matrix.py); keeps the cheapest trip per dates × airport × airline
        2. store.py   reads each trip's previous price and 14-day median from Supabase
        3. deals.py   decides which trips are deals
        4. store.py   saves fares, new deals and a run log
@@ -69,7 +87,8 @@ Each departure date is therefore re-checked about **every 1.5 hours** (`SEARCHES
    git push -u origin main
    ```
    - **Settings → Secrets and variables → Actions:**
-     - Secrets: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`. Put them in an environment named `fare_bot` (Settings → Environments), which the workflow uses.
+     - Secrets: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and optionally `SERPENT_API_KEY` (from [apiserpent.com](https://apiserpent.com)). Put them in the environment named `fare_bot` (Settings → Environments), which the workflow uses.
+     - Optional variables: `DAILY_CALL_LIMIT`, `DESTINATIONS`, `FARE_SOURCE` (`auto`, `serpent` or `matrix`).
    - **Settings → Pages:** set Branch `main`, folder `/docs`. The dashboard goes live at `https://YOUR_NAME.github.io/fare-watch-bot/`. Share that link with Vinay.
    - **Actions → Fare watch → Run workflow** starts the first check.
 
@@ -93,6 +112,7 @@ cd docs && python3 -m http.server 8000  # dashboard at http://localhost:8000
 |---|---|
 | `main.py` | One run (`--dry-run`, `--searches N`) |
 | `fares.py` | Which date pairs to search, and verifying each result |
+| `serpent.py` | Serpent API client (Google Flights prices) |
 | `matrix.py` | Small ITA Matrix client (request format from the MIT-licensed [itamx](https://github.com/YogevKr/itamx)) |
 | `deals.py` | Deal rules |
 | `store.py` | Supabase reads and writes |

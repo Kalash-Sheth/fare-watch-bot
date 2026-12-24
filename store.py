@@ -14,11 +14,13 @@ class HistoryBook:
     """Previous prices and medians for every fare, as returned by the fare_context() SQL function."""
 
     def __init__(self, data: dict | None = None):
-        data = data or {"latest": [], "exact": [], "checks": []}
+        data = data or {}
+        self.last_source = data.get("last_source")      # fare source used by the previous run
+        self.calls_today = int(data.get("calls_today") or 0)  # paid API calls so far today (IST)
         # When each (departure, return) pair was last searched successfully, for the rotation.
         self.checked = {(r["depart_date"], r["return_date"]): r["checked_at"] for r in data.get("checks", [])}
-        self.latest = {(r["depart_date"], r["return_date"], r["dest"], r["airline"]): r for r in data["latest"]}
-        self.exact = {(r["depart_date"], r["return_date"], r["dest"], r["airline"]): r for r in data["exact"]}
+        self.latest = {(r["depart_date"], r["return_date"], r["dest"], r["airline"]): r for r in data.get("latest", [])}
+        self.exact = {(r["depart_date"], r["return_date"], r["dest"], r["airline"]): r for r in data.get("exact", [])}
 
     def get(self, q: Quote) -> History:
         key = trip_key(q)
@@ -57,6 +59,12 @@ def _post(c: httpx.Client, path: str, **kwargs) -> httpx.Response:
     if r.is_error:
         raise RuntimeError(f"Supabase {path} returned {r.status_code}: {r.text[:300]}")
     return r
+
+
+def reset_fares() -> None:
+    """Clear prices, history, deals and date checks (kept: the run log). Used when the source changes."""
+    with _client() as c:
+        _post(c, "/rpc/reset_fares", json={})
 
 
 def load_history() -> HistoryBook:

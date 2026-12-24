@@ -157,6 +157,78 @@ class Search(unittest.TestCase):
         self.assertEqual(fares.last_errors, ["ConnectionError: offline"])
 
 
+def serp(price, airlines=("Emirates",), out="2027-04-15", dest="JFK", flights=("EK 509", "EK 203"), stops=None):
+    """A minimal Serpent (Google Flights) itinerary, shaped like the documented response."""
+    segs, hubs = [], ["DXB"] * (len(flights) - 1)
+    points = ["BOM", *hubs, dest]
+    for i, fn in enumerate(flights):
+        segs.append({"airline": airlines[0], "flight_number": fn, "departure_airport": {"id": points[i]},
+                     "arrival_airport": {"id": points[i + 1]}, "departure_time": f"{out}T04:25", "duration": 600})
+    return {"price": price, "airlines": list(airlines), "segments": segs, "total_duration": 1195,
+            "stops": len(flights) - 1 if stops is None else stops}
+
+
+class SerpentSource(unittest.TestCase):
+    def test_quote_from_google_flights_row(self):
+        q = fares.serpent_quote(serp(750084), "2027-04-15", "JFK", "2027-05-05", "L")
+        self.assertEqual((q.price, q.airline, q.flights, q.stops, q.dest, q.ret_flights),
+                         (750084, "Emirates", "EK509 + EK203", 1, "JFK", None))
+
+    def test_rows_skipped(self):
+        bad = [serp(None), serp(600000, flights=("MS1", "MS2", "MS3")), serp(600000, out="2027-04-16"),
+               serp(600000, dest="LGA")]
+        for row in bad:
+            self.assertIsNone(fares.serpent_quote(row, "2027-04-15", "JFK", "2027-05-05", "L"))
+
+    def test_one_call_per_airport_and_cheapest_per_airline(self):
+        def fake(key, origin, dest, out, back, **kw):
+            return [serp(800000, dest=dest), serp(750084, dest=dest), serp(600554, ("EgyptAir",), dest=dest)]
+        before = fares.api_calls
+        with patch("serpent.search_round_trip", side_effect=fake), patch("fares.search_link", return_value="L"), \
+             patch("fares.config.SOURCE", "serpent"), patch("fares.config.DESTINATIONS", ("JFK", "EWR")):
+            got = {(q.dest, q.airline): q.price for q in fares.search_pair("2027-04-15", "2027-05-05")}
+        self.assertEqual(fares.api_calls - before, 2)
+        self.assertEqual(got[("JFK", "Emirates")], 750084)
+        self.assertEqual(got[("EWR", "EgyptAir")], 600554)
+
+    def test_bad_key_stops_the_run(self):
+        import serpent
+        calls = []
+
+        def refuse(*a, **kw):
+            calls.append(1)
+            raise serpent.SerpentAuthError("HTTP 401")
+        pairs = fares.travel_pairs(datetime(2026, 12, 20).date())[:20]
+        with patch("fares.search_pair", side_effect=refuse), patch("fares.config.SEARCH_WORKERS", 1):
+            quotes, failed = fares.sweep(pairs)
+        self.assertEqual((len(calls), len(failed)), (1, 20))  # stopped after the first refusal
+        self.assertIn("API key", fares.last_errors[0])
+
+    def test_daily_spending_cap(self):
+        seen = {}
+
+        def sweep(pairs):
+            seen["n"] = len(pairs)
+            return [], []
+        with patch("main.config.SOURCE", "serpent"), patch("main.config.DAILY_CALL_LIMIT", 1300), \
+             patch("main.config.RUNS_PER_DAY", 48), patch("main.config.DESTINATIONS", ("JFK", "EWR")), \
+             patch("fares.sweep", side_effect=sweep), patch("store.save"):
+            with patch("store.load_history", return_value=store.HistoryBook({"calls_today": 0, "last_source": "serpent"})):
+                main.run()
+            self.assertEqual(seen["n"], 14)  # ceil(1300/48)=28 calls -> 14 date pairs x 2 airports
+            seen.clear()
+            with patch("store.load_history", return_value=store.HistoryBook({"calls_today": 1300, "last_source": "serpent"})):
+                self.assertEqual(main.run(), 0)
+            self.assertNotIn("n", seen)  # cap reached: no searches at all
+
+    def test_source_switch_clears_old_prices(self):
+        with patch("main.config.SOURCE", "serpent"), patch("fares.sweep", return_value=([], [])), \
+             patch("store.save"), patch("store.reset_fares") as reset, \
+             patch("store.load_history", return_value=store.HistoryBook({"last_source": "matrix"})):
+            main.run()
+        reset.assert_called_once()
+
+
 class Storage(unittest.TestCase):
     def test_history_is_keyed_by_both_dates(self):
         book = store.HistoryBook({"latest": [

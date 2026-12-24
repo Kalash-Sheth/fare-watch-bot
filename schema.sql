@@ -67,22 +67,6 @@ create table if not exists public.fare_daily (
 );
 create index if not exists fare_daily_seen_on on public.fare_daily (seen_on);
 
--- Columns added after the first round-trip release (safe on new and existing tables).
-alter table public.fare_latest add column if not exists is_deal boolean not null default false;
-alter table public.fare_latest add column if not exists ret_flights text;
-alter table public.fare_latest add column if not exists ret_stops smallint;
-alter table public.fare_latest add column if not exists ret_duration_min integer;
-alter table public.fare_deals  add column if not exists ret_flights text;
-
--- When each (departure, return) pair was last searched, so each run checks the oldest ones.
-create table if not exists public.fare_checks (
-  depart_date date        not null,
-  return_date date        not null,
-  checked_at  timestamptz not null default now(),
-  fares_found integer,
-  primary key (depart_date, return_date)
-);
-
 -- Every new deal the bot found. "notified" is for the Telegram step later.
 create table if not exists public.fare_deals (
   id           bigint generated always as identity primary key,
@@ -114,6 +98,24 @@ create table if not exists public.fare_runs (
   deals           integer,
   new_deals       integer,
   note            text
+);
+
+-- Columns added after the first round-trip release (safe on new and existing tables).
+alter table public.fare_latest add column if not exists is_deal boolean not null default false;
+alter table public.fare_latest add column if not exists ret_flights text;
+alter table public.fare_latest add column if not exists ret_stops smallint;
+alter table public.fare_latest add column if not exists ret_duration_min integer;
+alter table public.fare_deals  add column if not exists ret_flights text;
+alter table public.fare_runs   add column if not exists source text;       -- serpent or matrix
+alter table public.fare_runs   add column if not exists api_calls integer; -- paid calls in that run
+
+-- When each (departure, return) pair was last searched, so each run checks the oldest ones.
+create table if not exists public.fare_checks (
+  depart_date date        not null,
+  return_date date        not null,
+  checked_at  timestamptz not null default now(),
+  fares_found integer,
+  primary key (depart_date, return_date)
 );
 
 -- Tables: only the bot's server key (service_role) may read or write them directly.
@@ -163,8 +165,24 @@ as $$
       select jsonb_agg(jsonb_build_object(
         'depart_date', c.depart_date, 'return_date', c.return_date, 'checked_at', c.checked_at))
       from fare_checks c
-      where c.depart_date >= (now() at time zone 'Asia/Kolkata')::date), '[]'::jsonb)
+      where c.depart_date >= (now() at time zone 'Asia/Kolkata')::date), '[]'::jsonb),
+    'last_source', (select r.source from fare_runs r where r.source is not null order by r.ran_at desc limit 1),
+    'calls_today', (select coalesce(sum(r.api_calls), 0) from fare_runs r
+                    where (r.ran_at at time zone 'Asia/Kolkata')::date = (now() at time zone 'Asia/Kolkata')::date)
   );
+$$;
+
+-- Clears prices, history, deals and date checks (keeps the run log). The bot calls this when
+-- the fare source changes, because prices from different sources must not be compared.
+create or replace function public.reset_fares()
+returns void
+language sql
+set search_path = public
+as $$
+  delete from fare_latest;
+  delete from fare_daily;
+  delete from fare_checks;
+  delete from fare_deals;
 $$;
 
 -- Saves fares: updates fare_latest and adds/updates today's row in fare_daily.
@@ -229,10 +247,10 @@ as $$
   select count(*)::integer from up;
 $$;
 
-revoke execute on function public.fare_context(integer), public.save_fares(jsonb), public.mark_checked(jsonb)
-  from public, anon, authenticated;
-grant execute on function public.fare_context(integer), public.save_fares(jsonb), public.mark_checked(jsonb)
-  to service_role;
+revoke execute on function public.fare_context(integer), public.save_fares(jsonb), public.mark_checked(jsonb),
+  public.reset_fares() from public, anon, authenticated;
+grant execute on function public.fare_context(integer), public.save_fares(jsonb), public.mark_checked(jsonb),
+  public.reset_fares() to service_role;
 
 
 -- ============ Dashboard functions (read-only, callable with the publishable key) ============

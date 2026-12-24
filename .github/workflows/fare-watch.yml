@@ -74,11 +74,16 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          # Google Flights prices via Serpent API. Leave the secret out to use free ITA Matrix instead.
+          SERPENT_API_KEY: ${{ secrets.SERPENT_API_KEY }}
           UPLOAD_BATCH_BYTES: '200000'   # GitHub's network handles bigger uploads than home VPNs
           # Optional overrides, set under Settings -> Secrets and variables -> Actions -> Variables
           ADULTS: ${{ vars.ADULTS }}
           RETURN_GAPS: ${{ vars.RETURN_GAPS }}
           SEARCHES_PER_RUN: ${{ vars.SEARCHES_PER_RUN }}
+          DAILY_CALL_LIMIT: ${{ vars.DAILY_CALL_LIMIT }}   # Serpent spending cap (default 1300/day = ~Rs 2,000/month)
+          DESTINATIONS: ${{ vars.DESTINATIONS }}           # default JFK,EWR
+          FARE_SOURCE: ${{ vars.FARE_SOURCE }}             # auto (default), serpent or matrix
           MAX_STOPS: ${{ vars.MAX_STOPS }}
           TARGET_INR: ${{ vars.TARGET_INR }}
           DEAL_PCT: ${{ vars.DEAL_PCT }}
