@@ -11,30 +11,17 @@ import config
 import deals
 import fares
 import main
-import matrix
 import store
 from deals import History
 from fares import Quote
 
 NOW = datetime(2027, 1, 10, 6, 0, tzinfo=timezone.utc)
+config.SERPENT_API_KEY = "test-key"  # every Serpent call is mocked in these tests
 
 
 def quote(price, airline="Emirates", out="2027-04-15", back="2027-05-05", dest="JFK"):
     return Quote(out, back, dest, airline, price, "EK509 + EK203", 1, 1195, "EK204 + EK506", 1, 1045,
                  "https://www.google.com/travel/flights?tfs=X")
-
-
-def solution(price, carriers=("Emirates",), out="2027-04-15", back="2027-05-05", dest="JFK",
-             out_flights=("EK501", "EK201"), back_flights=("EK204", "EK506"), cabins=None, duration=1170):
-    """A minimal ITA Matrix solution, shaped like the real API response."""
-    def sl(orig, dst, day, flights, minutes, cab):
-        return {"origin": {"code": orig}, "destination": {"code": dst}, "departure": f"{day}T04:25+05:30",
-                "flights": list(flights), "cabins": cab or ["BUSINESS"] * len(flights), "duration": minutes}
-    cab_out, cab_back = cabins or (None, None)
-    return {"id": "x", "displayTotal": f"INR{price}", "itinerary": {
-        "carriers": [{"code": c[:2].upper(), "shortName": c} for c in carriers],
-        "slices": [sl("BOM", dest, out, out_flights, duration, cab_out),
-                   sl(dest, "BOM", back, back_flights, 1045, cab_back)]}}
 
 
 class DealRules(unittest.TestCase):
@@ -93,35 +80,6 @@ class Search(unittest.TestCase):
 
     def q(self, **kw):
         return fares.to_quote(solution(800000, **kw), self.OUT, self.BACK, "link")
-
-    def test_clean_business_round_trip_kept(self):
-        q = self.q()
-        self.assertEqual((q.price, q.airline, q.dest, q.flights, q.ret_flights, q.stops, q.ret_stops),
-                         (800000, "Emirates", "JFK", "EK501 + EK201", "EK204 + EK506", 1, 1))
-        self.assertEqual(self.q(out_flights=("AI119",), back_flights=("AI116",)).stops, 0)  # non-stop
-
-    def test_rejected_trips(self):
-        self.assertIsNone(self.q(out_flights=("EK1", "EK2", "EK3")))                      # 2 stops out
-        self.assertIsNone(self.q(back_flights=("EK1", "EK2", "EK3")))                     # 2 stops back
-        self.assertIsNone(self.q(cabins=(["BUSINESS", "COACH"], None)))                   # economy leg
-        self.assertIsNone(self.q(out="2027-04-16"))                                       # wrong date
-        self.assertIsNone(self.q(dest="LGA"))                                             # other airport
-        self.assertIsNone(self.q(duration=40 * 60))                                       # too long
-        self.assertIsNone(fares.to_quote({"displayTotal": "USD1"}, self.OUT, self.BACK, "l"))
-
-    def test_mixed_carriers_named_together(self):
-        self.assertEqual(self.q(carriers=("British Airways", "Lufthansa")).airline, "British Airways + Lufthansa")
-
-    def test_cheapest_per_airline_kept(self):
-        rows = [solution(900000), solution(815574), solution(1100000, carriers=("Etihad",)),
-                solution(700000, carriers=("Etihad",), cabins=(["BUSINESS", "COACH"], None))]
-        with patch("matrix.search_round_trip", return_value=rows), patch("fares.search_link", return_value="L"):
-            got = {q.airline: q.price for q in fares.search_pair(self.OUT, self.BACK)}
-        self.assertEqual(got, {"Emirates": 815574, "Etihad": 1100000})  # mixed-cabin Etihad dropped
-
-    def test_price_parsing(self):
-        self.assertEqual(matrix.price_inr("INR815574"), 815574)
-        self.assertIsNone(matrix.price_inr("USD100"))
 
     def test_round_trip_link(self):
         self.assertIn("google.com/travel/flights?tfs=", fares.search_link(self.OUT, self.BACK))
@@ -185,7 +143,7 @@ class SerpentSource(unittest.TestCase):
             return [serp(800000, dest=dest), serp(750084, dest=dest), serp(600554, ("EgyptAir",), dest=dest)]
         before = fares.api_calls
         with patch("serpent.search_round_trip", side_effect=fake), patch("fares.search_link", return_value="L"), \
-             patch("fares.config.SOURCE", "serpent"), patch("fares.config.DESTINATIONS", ("JFK", "EWR")):
+             patch("fares.config.DESTINATIONS", ("JFK", "EWR")):
             got = {(q.dest, q.airline): q.price for q in fares.search_pair("2027-04-15", "2027-05-05")}
         self.assertEqual(fares.api_calls - before, 2)
         self.assertEqual(got[("JFK", "Emirates")], 750084)
@@ -210,7 +168,7 @@ class SerpentSource(unittest.TestCase):
         def sweep(pairs):
             seen["n"] = len(pairs)
             return [], []
-        with patch("main.config.SOURCE", "serpent"), patch("main.config.DAILY_CALL_LIMIT", 1300), \
+        with patch("main.config.DAILY_CALL_LIMIT", 1300), \
              patch("main.config.RUNS_PER_DAY", 48), patch("main.config.DESTINATIONS", ("JFK", "EWR")), \
              patch("fares.sweep", side_effect=sweep), patch("store.save"):
             with patch("store.load_history", return_value=store.HistoryBook({"calls_today": 0, "last_source": "serpent"})):
@@ -222,11 +180,16 @@ class SerpentSource(unittest.TestCase):
             self.assertNotIn("n", seen)  # cap reached: no searches at all
 
     def test_source_switch_clears_old_prices(self):
-        with patch("main.config.SOURCE", "serpent"), patch("fares.sweep", return_value=([], [])), \
+        with patch("fares.sweep", return_value=([], [])), \
              patch("store.save"), patch("store.reset_fares") as reset, \
              patch("store.load_history", return_value=store.HistoryBook({"last_source": "matrix"})):
             main.run()
         reset.assert_called_once()
+
+    def test_missing_key_stops_before_searching(self):
+        with patch("main.config.SERPENT_API_KEY", ""), patch("fares.sweep") as sweep:
+            self.assertEqual(main.run(), 1)
+        sweep.assert_not_called()
 
 
 class Storage(unittest.TestCase):

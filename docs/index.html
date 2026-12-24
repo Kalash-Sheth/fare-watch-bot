@@ -910,7 +910,7 @@ function botState(runs) {
 /* Where prices come from and how often each date is refreshed, read from the latest run. */
 function sourceName() {
   const r = (state.data.runs || [])[0];
-  return r && r.source === "serpent" ? "Google Flights (via Serpent API)" : "ITA Matrix (Google's fare engine)";
+  return "Google Flights (via Serpent API)";
 }
 function refreshText() {
   const r = (state.data.runs || [])[0];

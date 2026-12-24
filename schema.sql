@@ -15,8 +15,8 @@ begin
   end if;
 end $$;
 
--- One-time reset when switching the fare source to ITA Matrix: earlier rows came from
--- Google Flights (18-20 day trips) and would create fake drops against Matrix prices.
+-- One-time reset from an earlier version of this bot (it used another fare source and
+-- 18-20 day trips, which would create fake drops against today's prices).
 -- Fires only while fare_checks (new in this version) does not exist yet.
 do $$
 begin
@@ -106,7 +106,7 @@ alter table public.fare_latest add column if not exists ret_flights text;
 alter table public.fare_latest add column if not exists ret_stops smallint;
 alter table public.fare_latest add column if not exists ret_duration_min integer;
 alter table public.fare_deals  add column if not exists ret_flights text;
-alter table public.fare_runs   add column if not exists source text;       -- serpent or matrix
+alter table public.fare_runs   add column if not exists source text;       -- fare source of that run
 alter table public.fare_runs   add column if not exists api_calls integer; -- paid calls in that run
 
 -- When each (departure, return) pair was last searched, so each run checks the oldest ones.
@@ -166,7 +166,11 @@ as $$
         'depart_date', c.depart_date, 'return_date', c.return_date, 'checked_at', c.checked_at))
       from fare_checks c
       where c.depart_date >= (now() at time zone 'Asia/Kolkata')::date), '[]'::jsonb),
-    'last_source', (select r.source from fare_runs r where r.source is not null order by r.ran_at desc limit 1),
+    -- 'unknown' when prices exist but no run recorded its source (older versions of the bot),
+    -- so the bot treats them as another source and clears them once.
+    'last_source', coalesce(
+      (select r.source from fare_runs r where r.source is not null order by r.ran_at desc limit 1),
+      case when exists (select 1 from fare_latest) then 'unknown' end),
     'calls_today', (select coalesce(sum(r.api_calls), 0) from fare_runs r
                     where (r.ran_at at time zone 'Asia/Kolkata')::date = (now() at time zone 'Asia/Kolkata')::date)
   );

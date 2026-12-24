@@ -1,25 +1,18 @@
 # Fare Watch: Mumbai ⇄ New York, business class
 
-A free, fully automated fare tracker built for Vinay. It searches **ITA Matrix** (Google's airfare engine) for **round trips in business class for 2 adults** from **Mumbai (BOM)** to **New York JFK or Newark (EWR)**:
+An automated fare tracker built for Vinay. It reads **real Google Flights prices** (through [Serpent API](https://apiserpent.com)) for **round trips in business class for 2 adults** from **Mumbai (BOM)** to **New York JFK or Newark (EWR)**:
 
 - every departure date from **1 March to 31 July 2027**
 - returning **20 days** later
-- **non-stop or 1 stop** only, in both directions
+- **non-stop or 1 stop**
 
-It saves every price to Supabase, compares each trip with its own price history to spot real deals, and shows everything on a live dashboard.
+It saves every price to Supabase, compares each trip with its own price history to spot real deals, and shows everything on a live dashboard. New deals are saved to `fare_deals` with `notified = false`, ready for Telegram alerts.
 
-Cost: ₹0. It runs on GitHub Actions (free for public repos) and the Supabase free tier, and serves the dashboard free on GitHub Pages. **Why ITA Matrix and not Google Flights:** Google Flights only shows results to home internet connections; it sends cloud servers (GitHub, Supabase, AWS…) a blank page. ITA Matrix answers cloud servers normally.
+**Why an API:** Google Flights only shows results to home internet connections; it sends cloud servers (GitHub, Supabase, AWS…) a blank page. Serpent fetches Google Flights for us.
 
-Deals are saved to the `fare_deals` table with `notified = false`, ready for the Telegram alerts planned next.
+## Cost
 
-## Fare sources
-
-| Source | When it's used | Prices | Cost |
-|---|---|---|---|
-| **Serpent API** (Google Flights) | when the `SERPENT_API_KEY` secret is set | real Google Flights prices, every airline Google shows; return flights are chosen on Google Flights | ~$0.60 per 1,000 calls; one call per date per airport |
-| **ITA Matrix** (Google's fare engine) | when no key is set | can differ from Google Flights and misses some airlines; includes return flight numbers | free |
-
-**Spending cap:** `DAILY_CALL_LIMIT` (default **1,300 calls a day ≈ ₹2,000 a month**) is shared across the day's 48 runs, and the dates checked longest ago are always searched first. What a budget buys for all 153 dates:
+Serpent bills per call (about **$0.60 per 1,000** at a normal balance; failed calls are free). One call = one departure date × one New York airport. A **spending cap** keeps the bill fixed: `DAILY_CALL_LIMIT` (default **1,300 calls a day ≈ ₹2,000 a month**) is shared across the day's 48 runs, and the dates checked longest ago are always searched first.
 
 | `DAILY_CALL_LIMIT` | `DESTINATIONS` | Every date refreshed | ≈ per month |
 |---|---|---|---|
@@ -28,24 +21,24 @@ Deals are saved to the `fare_deals` table with `notified = false`, ready for the
 | 2450 | JFK | every 1.5 h | ₹3,750 |
 | 4900 | JFK,EWR | every 1.5 h | ₹7,500 |
 
-When the source changes, the bot clears the old prices once (prices from different sources must not be compared), keeping the run log.
+GitHub Actions (public repo), Supabase (free tier) and GitHub Pages cost nothing.
 
 ## How it works
 
 ```
-GitHub Actions (every 30 min)
+Supabase pg_cron (every 30 min) ──starts──▶ GitHub Actions "Fare watch"
   └─ main.py
-       1. fares.py   picks the date pairs checked longest ago (of 153), as many as the
-                     spending cap allows, and searches them on Serpent (serpent.py) or
-                     ITA Matrix (matrix.py); keeps the cheapest trip per dates × airport × airline
-       2. store.py   reads each trip's previous price and 14-day median from Supabase
-       3. deals.py   decides which trips are deals
-       4. store.py   saves fares, new deals and a run log
+       1. store.py    reads previous prices, 14-day medians, date checks and today's API calls
+       2. fares.py    picks the date pairs checked longest ago (as many as the cap allows) and
+                      searches each on Serpent (serpent.py), once per airport; keeps the cheapest
+                      trip per dates × airport × airline
+       3. deals.py    decides which trips are deals
+       4. store.py    saves fares, new deals, which dates were checked, and a run log
 
 docs/index.html  (dashboard)  ──reads live──▶  Supabase dashboard_data() / fare_trend()
 ```
 
-Each departure date is therefore re-checked about **every 1.5 hours** (`SEARCHES_PER_RUN`). All prices are the **round-trip total for both travellers**, in INR. The dashboard also shows the price per person.
+All prices are the **round-trip total for both travellers**, in INR (India point of sale). The dashboard also shows the price per person.
 
 **What counts as a deal** (each number can be changed with an environment variable):
 
@@ -55,54 +48,47 @@ Each departure date is therefore re-checked about **every 1.5 hours** (`SEARCHES
 | ● Good deal | ≥ 15% below the trip's usual price | `DEAL_PCT` |
 | ▼ Price drop | fell ≥ ₹30,000 **and** ≥ 7% since the previous check | `DROP_MIN_INR`, `DROP_MIN_PCT` |
 
-- **Usual price** is the median of that exact trip's daily lowest price (same dates, airport and airline) over the last 14 days. It's only used once there are at least 3 days of history, so in the first days only price drops and the target price can trigger a deal.
-- **No repeats:** once a trip is recorded as a deal, it's recorded again only if it gets ₹10,000 cheaper still (`REPEAT_STEP_INR`). If its price climbs 20% or more back above that (`DEAL_RESET_PCT`), it starts fresh.
-- **Fares that count:** priced in INR (Mumbai point of sale), **every flight in both directions in business**, at most 1 stop each way, outbound journey no longer than 30 hours. Both the outbound and the return flight numbers are saved.
+- **Usual price** is the median of that exact trip's daily lowest price (same dates, airport and airline) over the last 14 days, once there are at least 3 days of history.
+- **No repeats:** a trip already recorded as a deal is recorded again only if it gets ₹10,000 cheaper still (`REPEAT_STEP_INR`), unless its price first climbs 20% back above it (`DEAL_RESET_PCT`).
+- **Fares that count:** business class and at most 1 stop (Google's own filters), outbound journey no longer than 30 hours, rows with a price only.
 
 ## The dashboard
 
-`docs/index.html` is one page that reads live from the database and refreshes every 5 minutes. Every section and number has an ⓘ tooltip explaining it in plain words.
+`docs/index.html` is one page that reads live from the database and refreshes every 5 minutes. Every section and number has an ⓘ explanation.
 
-- **Best trip right now:** total and per-person price, the dates, the airline, and a Book button
-- **Quick stats:** cheapest to JFK, cheapest to Newark, the typical price, and how many deals there are right now
-- **Bot status** in one line; click it for the last 24 hours of checks and the run log
+- **Best trip right now:** total and per-person price, dates, airline, outbound flights, and a Book button
+- **Quick stats:** cheapest to JFK, cheapest to Newark, typical price, deals right now
+- **Bot status** in one line; expand it for the last 24 hours of runs and the run log
 - **Filters:** airport, month and non-stop only
-- **Calendar:** every departure date colour-coded by price; tap or click for every airline that day (outbound and return flights), with price history.
-- **Best trip on each airline:** dates, price, and a bar for comparing at a glance
-- **Prices over time**, **Deals**, and a searchable table of **all tracked fares**
-- Light and dark mode, and a phone layout
+- **Calendar:** every departure date coloured by price; tap or click for every airline that day, with price history
+- **Best trip on each airline**, **Prices over time**, **Deals**, and a searchable list of **all tracked fares**
+- Light and dark mode; phones (including foldables), tablets and desktops
 
-**Book** links open Google Flights with the dates, 2 adults and business class already filled in; then pick the airline there (ITA Matrix itself cannot book). Google Flights' price can differ slightly from ITA Matrix's. The page uses the **publishable** key, which can only call the two read-only dashboard functions. Never put the secret key in `docs/`.
+**Book** opens Google Flights with the dates, 2 adults and business class filled in; pick the airline there. The page uses the **publishable** key, which can only call the two read-only dashboard functions. Never put a secret key in `docs/`.
 
 ## Setup
 
-1. **Supabase.** Run all of `schema.sql` in **SQL Editor**. Run it again after every update of this file; it's safe to re-run.
-2. **Keys.**
-   - `.env` (local) and GitHub Secrets: `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (`sb_secret_…`)
-   - `docs/config.js`: `supabaseUrl`, `publishableKey` (`sb_publishable_…`)
-3. **GitHub.** Make a **public** repository. Public repos get unlimited free Actions minutes; the secret key stays safe in encrypted Secrets. Then:
-   ```bash
-   git init -b main && git add . && git commit -m "Fare watch bot and dashboard"
-   git remote add origin https://github.com/YOUR_NAME/fare-watch-bot.git
-   git push -u origin main
-   ```
-   - **Settings → Secrets and variables → Actions:**
-     - Secrets: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and optionally `SERPENT_API_KEY` (from [apiserpent.com](https://apiserpent.com)). Put them in the environment named `fare_bot` (Settings → Environments), which the workflow uses.
-     - Optional variables: `DAILY_CALL_LIMIT`, `DESTINATIONS`, `FARE_SOURCE` (`auto`, `serpent` or `matrix`).
-   - **Settings → Pages:** set Branch `main`, folder `/docs`. The dashboard goes live at `https://YOUR_NAME.github.io/fare-watch-bot/`. Share that link with Vinay.
-   - **Actions → Fare watch → Run workflow** starts the first check.
+1. **Supabase.** Run all of `schema.sql` in **SQL Editor**. Run it again after every update of this file; it is safe to re-run.
+2. **Serpent.** Create an account at [apiserpent.com](https://apiserpent.com) and add credit (about $30 a month at the default cap).
+3. **GitHub** (public repository; unlimited free Actions minutes):
+   - **Settings → Environments → `fare_bot` → Environment secrets:** `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (`sb_secret_…`) and `SERPENT_API_KEY`.
+   - Optional **variables:** `DAILY_CALL_LIMIT`, `DESTINATIONS` (e.g. `JFK`), `WATCH_ENABLED` = `no` to pause.
+   - **Settings → Pages:** branch `main`, folder `/docs`. The dashboard is at `https://YOUR_NAME.github.io/fare-watch-bot/`.
+4. **Schedule.** GitHub's own timer is unreliable, so Supabase starts the workflow every 30 minutes with `pg_cron` and a GitHub token limited to "Actions: Read and write" on this repo (stored in Supabase Vault). GitHub's timer stays as a backup.
+5. `docs/config.js`: `supabaseUrl` and `publishableKey` (`sb_publishable_…`).
 
-The bot runs as soon as the secrets are in place. To pause it, add the repository variable `WATCH_ENABLED` = `no` (Settings → Secrets and variables → Actions → **Variables** tab). After July 2027, disable the workflow.
+The first run with Serpent clears any prices from an earlier fare source once, so different sources are never compared. After July 2027, disable the workflow and the Supabase cron job.
 
-**Changing the trip** (optional GitHub Variables, or `.env` locally): `ADULTS`, `RETURN_GAPS` (e.g. `20`, or `18,19,20` for several lengths, which means more pairs and slower refresh), `SEARCHES_PER_RUN`, `MAX_STOPS` (`0` = non-stop only), `TARGET_INR`, `DEAL_PCT`, `DROP_MIN_INR`. If you change `ADULTS` or `RETURN_GAPS`, also update `travellers` / `tripDays` in `docs/config.js`.
+**Changing the trip** (GitHub variables or `.env`): `ADULTS`, `RETURN_GAPS`, `MAX_STOPS` (`0` = non-stop only), `TARGET_INR`, `DEAL_PCT`, `DROP_MIN_INR`. If you change `ADULTS` or `RETURN_GAPS`, also update `travellers` / `tripDays` in `docs/config.js`.
 
 ### Run locally
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python -m unittest -v                   # offline tests
-python main.py --dry-run --searches 3   # 3 live searches, saves nothing
-python main.py                          # one run (52 searches), saved to Supabase
+cp .env.example .env                    # fill in the keys
+python -m unittest -v                   # offline tests, no API calls
+python main.py --dry-run --searches 1   # 1 date pair = 2 Serpent calls, saves nothing
+python main.py                          # one run, saved to Supabase
 cd docs && python3 -m http.server 8000  # dashboard at http://localhost:8000
 ```
 
@@ -110,23 +96,20 @@ cd docs && python3 -m http.server 8000  # dashboard at http://localhost:8000
 
 | File | Purpose |
 |---|---|
-| `main.py` | One run (`--dry-run`, `--searches N`) |
-| `fares.py` | Which date pairs to search, and verifying each result |
+| `main.py` | One run (`--dry-run`, `--searches N`), with the spending cap |
 | `serpent.py` | Serpent API client (Google Flights prices) |
-| `matrix.py` | Small ITA Matrix client (request format from the MIT-licensed [itamx](https://github.com/YogevKr/itamx)) |
+| `fares.py` | Which date pairs to search, and checking each result |
 | `deals.py` | Deal rules |
 | `store.py` | Supabase reads and writes |
 | `config.py` | All settings and their defaults |
 | `schema.sql` | Tables, bot functions and read-only dashboard functions |
 | `docs/index.html`, `docs/config.js` | The dashboard |
-| `history_template.csv` | Format for importing older prices into `fare_daily` (optional) |
 | `tests/test_bot.py` | Offline tests |
-| `.github/workflows/fare-watch.yml` | 30-minute schedule (plus tests on every push) |
+| `.github/workflows/fare-watch.yml` | The run (plus tests on every push) |
 
 ## Limits to know
 
-- **Unofficial data source.** ITA Matrix's search API is public but undocumented, so Google can change it (it already dropped one request field in 2026, which `matrix.py` accounts for). If more than half the searches fail, the run is marked failed, the reason appears on the GitHub run page and in `fare_runs.note`, and GitHub emails you. After 8 failures in a row the bot stops early. Failed date pairs are retried first in the next run.
-- **Coverage.** ITA Matrix prices most airlines but not every one (Kuwait Airways, for example, did not appear in tests), and its prices can differ a little from Google Flights. The `flights` library is still used, only to build the Google Flights "Book" links.
-- **Unreliable networks.** Uploads go out in small batches and retry network errors, because some VPNs and security tools break large HTTPS uploads. GitHub runs use larger batches.
-- **GitHub timing.** Scheduled runs can start 5–15 minutes late, and GitHub occasionally skips one. The dashboard's bot status shows any gaps.
+- **Outbound flights only.** Serpent's first call per date gives each outbound itinerary with the round-trip price; the return flight is chosen on Google Flights when booking.
+- **Missing prices.** Serpent warns that some rows come without a price, "more often in some markets, for example India"; those rows are skipped.
+- **Failures.** A wrong key or empty balance stops the run immediately, with the reason on the GitHub run page. If more than half the searches fail, the run is marked failed and GitHub emails you; failed dates are retried first next run.
 - **Always re-check before paying.** Fares change within minutes.

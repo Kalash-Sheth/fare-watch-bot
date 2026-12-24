@@ -1,12 +1,9 @@
-"""Round-trip business-class fares, searched in rotation (dates checked longest ago first).
+"""Round-trip business-class fares from Google Flights via Serpent API, searched in rotation.
 
-Two sources (config.SOURCE):
-  serpent  Google Flights prices through Serpent API (paid, one call per date pair per airport).
-           Used whenever SERPENT_API_KEY is set. Gives the outbound flights; return flights are
-           picked on Google Flights.
-  matrix   ITA Matrix, Google's fare engine (free, ~30 s per date pair, both directions' flights,
-           but it misses some airlines and its prices can differ from Google Flights).
-For each date pair, airport and airline only the cheapest verified trip is kept.
+Each run searches the date pairs checked longest ago, as many as the spending cap allows.
+One Serpent call = one date pair x one arrival airport, and returns every outbound itinerary
+with its round-trip price (return flights are chosen on Google Flights when booking).
+For each date pair, airport and airline only the cheapest trip is kept.
 """
 import logging
 import threading
@@ -15,7 +12,6 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 
 import config
-import matrix
 import serpent
 
 log = logging.getLogger(__name__)
@@ -35,7 +31,7 @@ class Quote:
     flights: str           # outbound flights, "EK501 + EK201"
     stops: int             # outbound stops
     duration_min: int      # outbound minutes
-    ret_flights: str | None  # return flights, "EK204 + EK506" (ITA Matrix only)
+    ret_flights: str | None  # return flights (not available from Serpent's first call; kept for the schema)
     ret_stops: int | None
     ret_duration_min: int | None
     link: str              # Google Flights results for exactly this trip (dates, adults, cabin)
@@ -75,33 +71,6 @@ def search_link(out: str, back: str) -> str:
         flight_segments=[FlightSegment(departure_airport=home, arrival_airport=ny, travel_date=out),
                          FlightSegment(departure_airport=ny, arrival_airport=home, travel_date=back)])
     return page_url(build_tfs(filters), currency="INR", language="en", country="IN")
-
-
-def to_quote(solution: dict, out: str, back: str, link: str) -> Quote | None:
-    """A Matrix solution as a Quote, or None if it isn't a clean business-class trip we want."""
-    price = matrix.price_inr(solution.get("displayTotal", ""))
-    itinerary = solution.get("itinerary") or {}
-    slices = itinerary.get("slices") or []
-    if not price or len(slices) != 2:
-        return None
-    go, ret = slices
-    for s, day in ((go, out), (ret, back)):
-        flights = s.get("flights") or []
-        if (not flights or len(flights) - 1 > config.MAX_STOPS
-                or any(c != "BUSINESS" for c in s.get("cabins") or ["?"])
-                or str(s.get("departure", ""))[:10] != day):
-            return None
-    if config.MAX_DURATION_HOURS and go.get("duration", 0) > config.MAX_DURATION_HOURS * 60:
-        return None
-    if go["origin"]["code"] != config.ORIGIN or go["destination"]["code"] not in config.DESTINATIONS:
-        return None
-    names = list(dict.fromkeys(c.get("shortName") or c.get("code") for c in itinerary.get("carriers") or []))
-    return Quote(
-        depart_date=out, return_date=back, dest=go["destination"]["code"],
-        airline=" + ".join(names) or "Unknown", price=price,
-        flights=" + ".join(go["flights"]), stops=len(go["flights"]) - 1, duration_min=go.get("duration", 0),
-        ret_flights=" + ".join(ret["flights"]), ret_stops=len(ret["flights"]) - 1,
-        ret_duration_min=ret.get("duration", 0), link=link)
 
 
 def serpent_quote(flight: dict, out: str, dest: str, back: str, link: str) -> Quote | None:
@@ -145,20 +114,9 @@ def _search_serpent(out: str, back: str, link: str) -> list[Quote]:
 
 def search_pair(out: str, back: str) -> list[Quote]:
     """Cheapest verified round trip per (airport, airline) for one departure/return pair."""
-    link = search_link(out, back)
-    if config.SOURCE == "serpent":
-        best: dict[tuple[str, str], Quote] = {}
-        for q in _search_serpent(out, back, link):
-            if (q.dest, q.airline) not in best or q.price < best[(q.dest, q.airline)].price:
-                best[(q.dest, q.airline)] = q
-        return list(best.values())
-    solutions = matrix.search_round_trip(
-        config.ORIGIN, list(config.DESTINATIONS), out, back, adults=config.ADULTS,
-        max_stops=config.MAX_STOPS)
     best: dict[tuple[str, str], Quote] = {}
-    for s in solutions:
-        q = to_quote(s, out, back, link)
-        if q and ((q.dest, q.airline) not in best or q.price < best[(q.dest, q.airline)].price):
+    for q in _search_serpent(out, back, search_link(out, back)):
+        if (q.dest, q.airline) not in best or q.price < best[(q.dest, q.airline)].price:
             best[(q.dest, q.airline)] = q
     return list(best.values())
 
@@ -166,8 +124,9 @@ def search_pair(out: str, back: str) -> list[Quote]:
 def sweep(pairs: list[Pair]) -> tuple[list[Quote], list[Pair]]:
     """Search pairs in parallel. Returns (quotes, pairs that failed).
 
-    If GIVE_UP_AFTER searches fail in a row, Matrix is down or refusing, so the remaining
-    pairs are skipped instead of each waiting through its own timeout.
+    If GIVE_UP_AFTER searches fail in a row, Serpent is down or refusing, so the remaining
+    pairs are skipped instead of each waiting through its own retries. A bad key or empty
+    balance stops the run at once.
     """
     lock = threading.Lock()
     streak = {"fails": 0}

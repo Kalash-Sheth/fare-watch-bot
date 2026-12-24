@@ -1,7 +1,8 @@
 """Mumbai -> New York (JFK/EWR) business-class fare watch.
 
 Round trips, business class, 2 adults, 20-day trips, non-stop or 1 stop (see config.py).
-Fares come from ITA Matrix. Each run searches the date pairs checked longest ago.
+Fares come from Google Flights via Serpent API. Each run searches the date pairs checked
+longest ago, as many as the daily spending cap (DAILY_CALL_LIMIT) allows.
 
     python main.py                          one run: search, detect deals, save to Supabase
     python main.py --dry-run                search and print deals; nothing saved
@@ -31,6 +32,12 @@ def run(dry_run: bool = False, max_searches: int | None = None) -> int:
         print("Travel window is over. Disable the GitHub workflow.")
         return 0
 
+    if not config.SERPENT_API_KEY:
+        log.error("SERPENT_API_KEY is not set. Add it as a GitHub secret (environment fare_bot) or in .env.")
+        if os.getenv("GITHUB_ACTIONS"):
+            print("::error title=Missing key::SERPENT_API_KEY is not set in the fare_bot environment.")
+        return 1
+
     if dry_run and not config.SUPABASE_URL:
         history = store.HistoryBook()
         print("Dry run without Supabase: no price history, so only TARGET_INR deals can show.")
@@ -45,16 +52,14 @@ def run(dry_run: bool = False, max_searches: int | None = None) -> int:
         store.reset_fares()
         history = store.HistoryBook({"calls_today": history.calls_today})
 
-    limit = max_searches or config.SEARCHES_PER_RUN
-    if config.SOURCE == "serpent":
-        # Spending cap: share the daily allowance across the day's runs.
-        per_airport = len(config.DESTINATIONS)
-        per_run = -(-config.DAILY_CALL_LIMIT // config.RUNS_PER_DAY)  # ceiling
-        left_today = config.DAILY_CALL_LIMIT - history.calls_today
-        limit = min(limit, max(0, min(per_run, left_today)) // per_airport)
-        if limit == 0:
-            print(f"Daily cap reached ({history.calls_today} of {config.DAILY_CALL_LIMIT} calls today). Skipping.")
-            return 0
+    # Spending cap: share the daily allowance of paid calls across the day's runs.
+    per_run = -(-config.DAILY_CALL_LIMIT // config.RUNS_PER_DAY)  # ceiling
+    left_today = config.DAILY_CALL_LIMIT - history.calls_today
+    limit = min(max_searches or config.SEARCHES_PER_RUN,
+                max(0, min(per_run, left_today)) // len(config.DESTINATIONS))
+    if limit == 0:
+        print(f"Daily cap reached ({history.calls_today} of {config.DAILY_CALL_LIMIT} calls today). Skipping.")
+        return 0
     pairs = fares.pick_pairs(all_pairs, history.checked, limit)
 
     started = time.time()

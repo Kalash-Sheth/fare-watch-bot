@@ -30,12 +30,9 @@ ADULTS = _int("ADULTS", 2)
 MAX_STOPS = _int("MAX_STOPS", 1)
 TIMEZONE = "Asia/Kolkata"
 
-# --- Fare source ----------------------------------------------------------------
-# serpent = Google Flights via Serpent API (paid, needs SERPENT_API_KEY); matrix = ITA Matrix (free).
-# auto (default) uses Serpent when a key is set, otherwise ITA Matrix.
+# --- Fare source: Google Flights via Serpent API (https://apiserpent.com) -------
 SERPENT_API_KEY = os.getenv("SERPENT_API_KEY", "").strip()
-_choice = (os.getenv("FARE_SOURCE") or "auto").strip().lower()
-SOURCE = _choice if _choice in ("serpent", "matrix") else ("serpent" if SERPENT_API_KEY else "matrix")
+SOURCE = "serpent"  # recorded with each run; a change of source clears old prices once
 
 # --- How much to search -------------------------------------------------------
 # Date pairs searched per run, oldest-checked first. With runs every 30 minutes, 52 of the
@@ -50,7 +47,7 @@ RUNS_PER_DAY = _int("RUNS_PER_DAY", 48)
 # The bot always refreshes the dates checked longest ago first.
 DAILY_CALL_LIMIT = _int("DAILY_CALL_LIMIT", 1300)
 # Searches running at the same time.
-SEARCH_WORKERS = _int("SEARCH_WORKERS", 3 if SOURCE == "serpent" else 4)
+SEARCH_WORKERS = _int("SEARCH_WORKERS", 3)
 # Ignore outbound journeys longer than this door-to-door (0 = keep everything).
 MAX_DURATION_HOURS = _int("MAX_DURATION_HOURS", 30)
 
