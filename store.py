@@ -62,9 +62,16 @@ def _post(c: httpx.Client, path: str, **kwargs) -> httpx.Response:
 
 
 def reset_fares() -> None:
-    """Clear prices, history, deals and date checks (kept: the run log). Used when the source changes."""
+    """Clear prices, history, deals and date checks (kept: the run log). Used when the source changes.
+
+    Done with filtered DELETEs: Supabase refuses a DELETE without a WHERE clause.
+    """
     with _client() as c:
-        _post(c, "/rpc/reset_fares", json={})
+        for table, match_all in (("fare_latest", "depart_date=not.is.null"), ("fare_daily", "depart_date=not.is.null"),
+                                 ("fare_checks", "depart_date=not.is.null"), ("fare_deals", "id=not.is.null")):
+            r = c.delete(f"/{table}?{match_all}", headers={"Prefer": "return=minimal"})
+            if r.is_error:
+                raise RuntimeError(f"Supabase could not clear {table}: {r.status_code} {r.text[:200]}")
 
 
 def load_history() -> HistoryBook:

@@ -183,10 +183,11 @@ returns void
 language sql
 set search_path = public
 as $$
-  delete from fare_latest;
-  delete from fare_daily;
-  delete from fare_checks;
-  delete from fare_deals;
+  -- "where true": Supabase refuses DELETE without a WHERE clause
+  delete from fare_latest where true;
+  delete from fare_daily where true;
+  delete from fare_checks where true;
+  delete from fare_deals where true;
 $$;
 
 -- Saves fares: updates fare_latest and adds/updates today's row in fare_daily.
